@@ -130,8 +130,8 @@ test.describe('carrossel híbrido da home', () => {
 test.describe('rotação automática', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('gira sozinho, pausa e retoma pelo controle', async ({ page }) => {
-    // Espera a rotação real acontecer três vezes (ida, pausa e retomada), ~20s de relógio.
+  test('gira sozinho, pausa com o mouse em cima e retoma ao sair', async ({ page }) => {
+    // Espera a rotação real acontecer duas vezes e uma pausa entre elas, ~20s de relógio.
     test.slow()
     await page.setViewportSize({ width: 1280, height: 850 })
     await page.goto('/')
@@ -139,27 +139,22 @@ test.describe('rotação automática', () => {
     const carousel = page.getByRole('region', { name: 'Destaques da paróquia' })
     const live = carousel.locator('[aria-live]')
 
-    // Rotating from the start: the control offers to pause and the live region stays quiet.
-    const pause = carousel.getByRole('button', { name: 'Pausar rotação automática' })
-    await expect(pause).toBeVisible()
+    // Rotating from the start, with no stop control, and the live region stays quiet.
+    await expect(carousel.getByRole('button', { name: /rotação automática/ })).toHaveCount(0)
     await expect(live).toHaveAttribute('aria-live', 'off')
     await expect(live).toContainText('Destaque 1 de')
 
     // Advances on its own to the next slide.
     await expect(live).toContainText('Destaque 2 de', { timeout: 10_000 })
 
-    // Pause: with focus and pointer away from the carousel, nothing moves.
-    await pause.click()
-    await expect(
-      carousel.getByRole('button', { name: 'Iniciar rotação automática' }),
-    ).toBeVisible()
-    await page.locator('main').click({ position: { x: 10, y: 10 } })
+    // Pointer over a banner: nothing moves.
+    await carousel.locator('[data-active="true"]').hover()
     const paused = (await live.textContent()) ?? ''
     await page.waitForTimeout(7_500)
     expect(await live.textContent()).toBe(paused)
 
-    // Start again: rotation resumes even with the control focused and hovered.
-    await carousel.getByRole('button', { name: 'Iniciar rotação automática' }).click()
+    // Pointer away: rotation resumes.
+    await page.mouse.move(5, 845)
     await expect(live).not.toHaveText(paused, { timeout: 10_000 })
   })
 })
@@ -167,17 +162,17 @@ test.describe('rotação automática', () => {
 test.describe('rotação automática para quem prefere movimento reduzido', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('começa parada, à espera do controle', async ({ page }) => {
+  test('fica parada, sem controle de rotação', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 850 })
     await page.goto('/')
 
     const carousel = page.getByRole('region', { name: 'Destaques da paróquia' })
     const live = carousel.locator('[aria-live]')
 
-    // Started paused: the control offers to start and the live region announces changes.
-    await expect(
-      carousel.getByRole('button', { name: 'Iniciar rotação automática' }),
-    ).toBeVisible()
+    await expect(carousel.getByRole('button', { name: /rotação automática/ })).toHaveCount(0)
     await expect(live).toHaveAttribute('aria-live', 'polite')
+    await expect(live).toContainText('Destaque 1 de')
+    await page.waitForTimeout(7_500)
     await expect(live).toContainText('Destaque 1 de')
   })
 })

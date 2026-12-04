@@ -1,10 +1,6 @@
 /* Hybrid hero: each slide is either ready-made art (the text is in the image) or a photo with
    the text beside it, never on top of it. Controls sit below the banner, on the page surface. */
 
-.carousel {
-  position: relative;
-}
-
 /* All slides share one grid cell, so the carousel is as tall as its tallest slide. */
 .track {
   display: grid;
@@ -115,19 +111,6 @@
   margin-top: var(--space-2);
 }
 
-/* Room for the rotation control at the start of the row. */
-.controlsWithRotation {
-  padding-left: calc(var(--target-min) + var(--space-2));
-}
-
-/* Stop/start rotation: first in the tab order (before the slides), shown at the start of the
-   controls row. Sizing is shared with the arrows below. */
-.rotation {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-}
-
 .dots {
   display: flex;
   min-width: 0;
@@ -168,8 +151,7 @@
   gap: var(--space-2);
 }
 
-.arrows button,
-.rotation {
+.arrows button {
   width: var(--target-min);
   min-height: var(--target-min);
   padding: 0;
@@ -184,8 +166,7 @@
       visibility var(--dur-base) var(--ease-out);
   }
 
-  .arrows button,
-  .rotation {
+  .arrows button {
     transition: background var(--dur-fast) var(--ease-out);
   }
 }
