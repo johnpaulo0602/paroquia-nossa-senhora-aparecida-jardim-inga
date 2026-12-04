@@ -114,28 +114,25 @@ Corpo do PR:
 - Depois do merge, a Vercel publica o preview de `homolog` e aplica as migrações no Neon `homolog`. Valide ali: páginas afetadas, painel `/admin`, formulários e celebrações.
 - Apague a branch de trabalho depois do merge.
 
-## 3. Gerar a versão
+## 3. Release candidate (automático)
 
-Quando `homolog` tem um conjunto validado de mudanças que pode ir ao ar, escolha o número da próxima versão pelo [SemVer](https://semver.org/lang/pt-BR/), a partir dos tipos de commit desde a última tag:
+Cada deploy de preview de `homolog` que termina com sucesso na Vercel gera uma **release candidate**: tag `vX.Y.Z-rc.N` e uma pré-release no GitHub com as notas em português (`.github/workflows/release.yml`). É ela que a equipe valida no preview de homologação.
 
-```bash
-git checkout homolog && git pull
-git log --oneline $(git describe --tags --abbrev=0 origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD)..HEAD
-```
+A versão é calculada pelo [SemVer](https://semver.org/lang/pt-BR/) a partir dos tipos de commit desde a última tag final (`scripts/release.mjs`):
 
 - Algum `feat!` ou `BREAKING CHANGE` → major (`v2.0.0`)
 - Algum `feat` → minor (`v1.3.0`)
 - Só `fix`, `docs`, `chore` etc. → patch (`v1.2.1`)
 
-Atualize a versão do `package.json` em `homolog` (é o único commit direto permitido nessa branch):
+Novos PRs em `homolog` antes da release geram `-rc.2`, `-rc.3`… da mesma versão (ou de uma maior, se entrar um `feat`).
+
+Para forçar outro número, suba a versão do `package.json` em `homolog`: se ela for maior que a calculada, vence. É o único commit direto permitido nessa branch.
 
 ```bash
-npm version minor --no-git-tag-version   # ou major / patch
-git commit -am "chore(release): v1.3.0"
+npm version major --no-git-tag-version
+git commit -am "chore(release): v2.0.0"
 git push
 ```
-
-A tag **não** é criada aqui: ela marca o commit que foi para produção, em `main`.
 
 ## 4. PR de `homolog` para `main`
 
@@ -143,7 +140,7 @@ A tag **não** é criada aqui: ela marca o commit que foi para produção, em `m
 gh pr create --base main --head homolog --title "release: v1.3.0" --body-file -
 ```
 
-Corpo do PR: o rascunho das notas de versão (ver [Release notes](#release-notes)), mais a validação feita:
+Use a versão da última release candidate no título. Corpo do PR: as notas dessa RC (ver [Release notes](#release-notes)), mais a validação feita:
 
 ```markdown
 ## Validação em homologação
@@ -156,28 +153,25 @@ Corpo do PR: o rascunho das notas de versão (ver [Release notes](#release-notes
 - **Merge:** *Create a merge commit*. **Não** use squash nem rebase aqui: com squash, `main` e `homolog` passam a ter históricos diferentes e o próximo PR de release traz conflitos e commits repetidos.
 - O merge dispara o deploy de produção, que roda `payload migrate` no banco `production`. Acompanhe o build na Vercel até o fim.
 
-## 5. Tag, release e notas
+## 5. Tag, release e notas (automático)
 
-Com o deploy de produção concluído:
+Quando o deploy de produção de `main` termina com sucesso na Vercel, o workflow `Release`:
 
-```bash
-git checkout main && git pull
-git tag -a v1.3.0 -m "v1.3.0"
-git push origin v1.3.0
-gh release create v1.3.0 --title "v1.3.0" --notes-file notas-v1.3.0.md
-```
+1. cria a tag anotada `vX.Y.Z` no commit de produção;
+2. publica a release no GitHub, marcada como *latest*, com as notas geradas pelo modelo abaixo;
+3. faz o fast-forward de `homolog` para `main`, para o commit de merge existir nas duas.
 
-Para partir das notas automáticas do GitHub (lista de PRs entre as tags) e editar depois: `gh release create v1.3.0 --title "v1.3.0" --generate-notes`.
+Revise as notas na página da release e edite o texto para a equipe da paróquia (os commits estão em inglês e técnicos).
 
-Por fim, deixe `homolog` igual a `main`, para que o commit de merge também exista lá:
+Se o fast-forward não for possível (PRs novos em `homolog` ou proteção da branch), o resumo da execução avisa; faça à mão:
 
 ```bash
 git checkout homolog
-git merge --ff-only origin/main
+git merge origin/main      # ou --ff-only, se não houver PRs novos
 git push
 ```
 
-Se o fast-forward falhar porque `homolog` já recebeu novos PRs, use `git merge origin/main` no lugar.
+Se o workflow não disparar (deploy refeito fora do Git, por exemplo), rode-o à mão em *Actions → Release → Run workflow*, escolhendo a branch `main` (final) ou `homolog` (RC).
 
 ### Release notes
 
@@ -216,14 +210,29 @@ gh pr create --base main --title "fix(forms): ..."
 ```
 
 1. PR de `hotfix/*` para `main`, com *Squash and merge*. Se o hotfix tem migração, teste-a antes no Neon `homolog`.
-2. Atualize a versão patch em `main` junto com o hotfix (`npm version patch --no-git-tag-version` na própria branch de hotfix), depois crie a tag e a release como no passo 5.
+2. O deploy de produção do hotfix gera a tag e a release patch automaticamente, como no passo 5.
 3. Leve a correção para `homolog`: `git checkout homolog && git merge origin/main && git push`. Aqui um merge comum, porque `homolog` pode ter mudanças que ainda não foram para `main`.
+
+## Verificações automáticas (GitHub Actions)
+
+| Workflow | Quando roda | O que faz | Bloqueia? |
+| --- | --- | --- | --- |
+| `Lint` | PR e push em `homolog`/`main` | ESLint, `tsc --noEmit`, confere se `payload-types.ts` e o importMap estão atualizados | Sim |
+| `Testes` | PR e push em `homolog`/`main` | Vitest e Playwright num Postgres descartável com o seed, e `next build` | Sim |
+| `Título do PR` | PR aberto ou editado | Título no padrão Conventional Commits (vira o commit do squash) | Sim |
+| `Segurança` | PR, push e toda segunda | Trivy (dependências, segredos, Dockerfile), SonarQube Cloud com a cobertura dos testes de integração (`npm run test:coverage`) e revisão de dependências do PR | Não |
+| `Release` | Deploy da Vercel concluído | Tags e releases, ver passos 3 e 5 | — |
+| Dependabot | Semanal (npm) e mensal (actions, Docker) | PRs de atualização para `homolog` | — |
+
+Os testes nunca usam o Neon: cada job sobe o próprio Postgres.
 
 ## Proteção das branches (GitHub)
 
 Recomendado em Settings → Branches para `main` e `homolog`:
 
 - Exigir pull request antes do merge; bloquear push direto e force push.
+- Exigir os checks `ESLint`, `TypeScript e tipos do Payload`, `Integração (Vitest)`, `End-to-end (Playwright)`, `Build (next build)` e `Conventional Commits`.
+- Em `homolog`, permitir que `github-actions` faça push (bypass), para o workflow `Release` sincronizá-la com `main`.
 - Não permitir apagar a branch.
 - Em `main`, permitir só *merge commit*; em `homolog`, *squash*. Se a proteção impedir o commit de versão direto em `homolog`, faça-o por um PR curto de `release/vX.Y.Z` para `homolog`.
 
@@ -233,7 +242,7 @@ Recomendado em Settings → Branches para `main` e `homolog`:
 | --- | --- | --- | --- |
 | Desenvolvimento | `homolog` → `feat/*` | — | Branch de trabalho |
 | Homologação | `feat/*` → `homolog` | Squash | Preview + migração no Neon `homolog` |
-| Versão | commit em `homolog` | — | `package.json` com a nova versão |
+| Release candidate | deploy de `homolog` | — | Tag `vX.Y.Z-rc.N` e pré-release (automático) |
 | Produção | `homolog` → `main` | Merge commit | Deploy + migração em `production` |
-| Publicação | tag em `main` | — | Tag `vX.Y.Z`, release e notas no GitHub |
-| Sincronia | `main` → `homolog` | Fast-forward | As duas branches iguais |
+| Publicação | deploy de `main` | — | Tag `vX.Y.Z`, release e notas no GitHub (automático) |
+| Sincronia | `main` → `homolog` | Fast-forward | As duas branches iguais (automático) |

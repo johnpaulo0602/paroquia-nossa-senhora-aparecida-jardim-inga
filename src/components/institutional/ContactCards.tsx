@@ -29,17 +29,12 @@ export function ContactCards({
   return (
     <div className={styles.grid}>
       {mapUrl && (
-        <a
-          className={styles.map}
-          href={mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Abrir endereço da paróquia no mapa"
-        >
+        <a className={styles.map} href={mapUrl} target="_blank" rel="noopener noreferrer">
           <Icon className={styles.mapPin} name="map-pin" />
           <strong>{settings.shortName || 'Paróquia'} · localização</strong>
           <span>
             Abrir no mapa <Icon name="external" />
+            <span className="sr-only"> (abre em nova aba)</span>
           </span>
         </a>
       )}

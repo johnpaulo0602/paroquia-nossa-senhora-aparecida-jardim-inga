@@ -44,14 +44,6 @@
     return `M ${p.x} ${p.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${q.x} ${q.y}`
   }
 
-  function textLines(parent, lines, cx, cy, cls, lineHeight) {
-    const top = cy - ((lines.length - 1) * lineHeight) / 2
-    lines.forEach((line, index) => {
-      const t = el('text', { x: cx, y: top + index * lineHeight, class: cls }, parent)
-      t.textContent = line
-    })
-  }
-
   function drawNode(layer, node) {
     const g = el('g', { class: `node node-${node.kind || 'box'}` }, layer)
     const { x, y, w, h } = node

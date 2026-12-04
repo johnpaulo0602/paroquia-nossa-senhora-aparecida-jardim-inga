@@ -42,8 +42,9 @@ The full process is in `GITFLOW.md`. Follow it; do not improvise another flow.
 - Commit messages follow Conventional Commits (`feat(cms): ...`, `fix(forms): ...`), as in the existing history. PR titles to `homolog` follow it too, because they are squash-merged.
 - Work branch → `homolog`: PR, squash merge. `homolog` → `main`: PR titled `release: vX.Y.Z`, **merge commit only** (squash or rebase makes the two branches diverge).
 - Previews of work branches use the production database and skip migrations, so a branch with schema changes is validated only after it lands on `homolog`.
-- After the production deploy finishes: annotated tag `vX.Y.Z` on `main`, `gh release create` with release notes in Portuguese (template in `GITFLOW.md`), then fast-forward `homolog` to `main`.
-- Versions follow SemVer from the commit types since the last tag: `feat!`/`BREAKING CHANGE` → major, `feat` → minor, anything else → patch. Bump with `npm version <level> --no-git-tag-version`; the tag is created on `main`, not on `homolog`.
+- Tags and releases are automatic (`.github/workflows/release.yml` + `scripts/release.mjs`): a successful Vercel preview deploy of `homolog` creates `vX.Y.Z-rc.N` and a pre-release; a successful production deploy of `main` creates `vX.Y.Z`, the final release with notes in Portuguese, and fast-forwards `homolog` to `main`. Do not create these tags by hand.
+- Versions follow SemVer from the commit types since the last final tag: `feat!`/`BREAKING CHANGE` → major, `feat` → minor, anything else → patch. To force a higher number, bump `package.json` on `homolog` with `npm version <level> --no-git-tag-version`.
+- CI (`.github/workflows/`): `Lint`, `Testes` and `Título do PR` must pass; `Segurança` (Trivy, SonarQube Cloud) only reports.
 - Hotfixes: `hotfix/*` from `main`, PR to `main`, patch release, then merge `main` back into `homolog`.
 - Do not push, open PRs, merge, tag or publish releases unless the user asks for that step.
 

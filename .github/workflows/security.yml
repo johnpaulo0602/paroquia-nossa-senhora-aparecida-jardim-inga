@@ -1,0 +1,149 @@
+name: Segurança
+
+# Análises informativas: nenhum job daqui reprova o PR. Os achados aparecem no resumo de cada
+# execução, na aba Security → Code scanning (Trivy) e no painel do SonarQube Cloud.
+on:
+  pull_request:
+    branches: [homolog, main]
+  push:
+    branches: [homolog, main]
+  schedule:
+    - cron: '0 9 * * 1' # segundas, 06:00 em Brasília: pega CVEs novas sem precisar de commit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  trivy:
+    name: Trivy (dependências, segredos e Dockerfile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fixado por SHA: as tags da trivy-action já foram sequestradas uma vez (mar/2026).
+      - name: Relatório no resumo da execução
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy.txt
+          exit-code: '0'
+
+      - name: Publicar resumo
+        if: always()
+        run: |
+          {
+            echo '## Trivy'
+            echo '```'
+            cat trivy.txt 2>/dev/null || echo 'Sem relatório.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Relatório SARIF
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          output: trivy.sarif
+          exit-code: '0'
+          skip-setup-trivy: true
+
+      # PRs vindos de fork não podem enviar SARIF; nesse caso só o resumo fica.
+      - name: Enviar para Code scanning
+        if: always() && hashFiles('trivy.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy.sarif
+          category: trivy
+
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Banco descartável para os testes de integração que geram a cobertura.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      PAYLOAD_SECRET: ci-only-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SHOW_DEMO_CONTENT: 'true'
+      NODE_OPTIONS: --no-deprecation
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: SONAR_TOKEN ausente
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::Defina o secret SONAR_TOKEN para ativar a análise do SonarQube Cloud."
+
+      - uses: actions/checkout@v7
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0 # histórico completo para o blame e a detecção de código novo
+
+      - uses: ./.github/actions/setup
+        if: env.SONAR_TOKEN != ''
+
+      # Cobertura dos testes de integração (coverage/lcov.info). Se falhar, a análise segue sem ela.
+      - name: Cobertura (Vitest)
+        if: env.SONAR_TOKEN != ''
+        continue-on-error: true
+        run: |
+          npm run seed
+          npm run test:coverage
+
+      - name: Análise
+        id: sonar
+        if: env.SONAR_TOKEN != ''
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+
+      - name: Aviso
+        if: steps.sonar.outcome == 'failure'
+        run: echo "::warning::A análise do Sonar falhou (veja o passo Análise). Ela não bloqueia o PR."
+
+  dependency-review:
+    name: Revisão de dependências do PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # Requer o Dependency graph ligado em Settings → Code security.
+      - name: Revisão
+        id: review
+        continue-on-error: true
+        uses: actions/dependency-review-action@v5
+        with:
+          warn-only: true
+          fail-on-severity: moderate
+
+      - name: Aviso
+        if: steps.review.outcome == 'failure'
+        run: echo "::warning::A revisão de dependências falhou. Confira se o Dependency graph está ligado em Settings → Code security."

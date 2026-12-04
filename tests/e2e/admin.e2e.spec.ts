@@ -20,7 +20,7 @@ test.describe('Admin Panel', () => {
     await page.goto('/admin')
 
     await expect(page).toHaveURL(/\/admin$/)
-    await expect(page.locator('span[title="Dashboard"]').first()).toBeVisible()
+    await expect(page.locator('span[title="Painel de Controle"]').first()).toBeVisible()
   })
 
   test('acessa a lista de usuários', async ({ page }) => {
@@ -40,7 +40,8 @@ test.describe('Admin Panel', () => {
   test('abre os cadastros principais', async ({ page }) => {
     for (const collection of ['posts', 'events', 'communities', 'celebrations', 'highlights']) {
       await page.goto(`/admin/collections/${collection}`)
-      await expect(page).toHaveURL(new RegExp(`/admin/collections/${collection}$`))
+      // O Payload acrescenta parâmetros da lista (?depth=1&limit=10).
+      await expect(page).toHaveURL(new RegExp(`/admin/collections/${collection}(\\?.*)?$`))
       await expect(page.locator('h1').first()).toBeVisible()
     }
   })
