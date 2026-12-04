@@ -885,6 +885,18 @@ a.tableName:hover {
   color: var(--navy-800);
 }
 
+/* With JavaScript the close button sits in a Tooltip wrapper, which takes the corner. */
+.dialogPanel > .dialogCloseWrap {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+}
+
+.dialogCloseWrap > .dialogClose {
+  position: static;
+}
+
 .dialogClose:hover {
   background: var(--blue-50);
 }
@@ -1236,7 +1248,8 @@ a.tableName:hover {
     background: var(--line-strong);
   }
 
-  .dialogClose {
+  .dialogClose,
+  .dialogPanel > .dialogCloseWrap {
     top: 18px;
     right: 14px;
   }
