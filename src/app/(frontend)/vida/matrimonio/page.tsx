@@ -5,8 +5,10 @@ import styles from '@/components/life/life.module.css'
 import { getSacramentGuide } from '@/components/life/queries'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/matrimonio' },
   title: 'Matrimônio',
-  description: 'Preparação, requisitos e orientações para a celebração do Matrimônio.',
+  description:
+    'Como casar na Igreja na Paróquia Nossa Senhora Aparecida, no Jardim Ingá: processo matrimonial, documentos, curso de noivos e perguntas frequentes.',
 }
 
 export default async function MarriagePage() {

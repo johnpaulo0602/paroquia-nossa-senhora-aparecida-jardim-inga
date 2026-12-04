@@ -10,6 +10,7 @@ import { titheWallPage as content } from '@/content/life'
 import { featureEnabled } from '@/lib/features'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/mural-do-dizimo' },
   title: 'Mural do dízimo',
   description: 'Gratidão, partilha e compromisso com a vida da comunidade.',
 }

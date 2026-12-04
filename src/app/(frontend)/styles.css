@@ -428,3 +428,19 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Printing: only the page content, black on white (no header, menu or footer). */
+@media print {
+  body > :not(main) {
+    display: none !important;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--navy-950);
+  }
+
+  .container {
+    width: 100%;
+  }
+}

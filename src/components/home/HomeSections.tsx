@@ -282,7 +282,7 @@ export function HomeSections({
                 'Conheça a matriz Nossa Senhora Aparecida e as comunidades que caminham juntas no Jardim Ingá.'}
             </p>
             <div className={styles.actions}>
-              <SmartLink icon className={styles.lightButton} href="/paroquia">
+              <SmartLink icon className={styles.lightButton} href="/historia-paroquia">
                 Conheça a paróquia
               </SmartLink>
               <SmartLink icon className={styles.textLink} href="/contato">

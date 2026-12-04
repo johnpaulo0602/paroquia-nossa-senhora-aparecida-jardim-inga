@@ -1,40 +1,24 @@
 import type { Metadata } from 'next'
 
 import { Callout } from '@/components/institutional/Callout'
+import { CoverHeader } from '@/components/institutional/CoverHeader'
 import styles from '@/components/institutional/pages.module.css'
 import { Timeline } from '@/components/institutional/Timeline'
-import { PageHeader } from '@/components/site/PageHeader'
-import { StaticPicture } from '@/components/site/StaticPicture'
 import { historyPage, historyTimeline, patronTimeline } from '@/content/history'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/historia-paroquia' },
   title: 'A história da nossa paróquia',
   description: 'Memórias de fé, encontros e vida em comunidade na Paróquia Nossa Senhora Aparecida.',
 }
 
 export default function ParishHistoryPage() {
   const page = historyPage
-  const cover = page.cover
 
   return (
     <div className="page">
       <div className={`container ${styles.page}`}>
-        <div className={styles.centeredHeader}>
-          <PageHeader
-            eyebrow={page.eyebrow}
-            title={page.title}
-            intro={page.intro}
-          />
-        </div>
-
-        <figure className={styles.cover}>
-          <StaticPicture
-            image={cover}
-            className={styles.coverImage}
-            sizes="(max-width: 1200px) 100vw, 1160px"
-          />
-          <figcaption>{[cover.caption, cover.credit].filter(Boolean).join(' · ')}</figcaption>
-        </figure>
+        <CoverHeader eyebrow={page.eyebrow} title={page.title} intro={page.intro} cover={page.cover} />
 
         <section className={styles.introGrid} aria-labelledby="history-memory-title">
           <div>

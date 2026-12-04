@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
+import { JsonLd } from '@/components/site/JsonLd'
 import { LivePreviewListener } from '@/components/site/LivePreviewListener'
 import { getSiteURL } from '@/lib/deploy-env'
 import { getCMS, isPreview } from '@/lib/payload'
+import { baseOpenGraph, baseTwitter, siteJsonLd } from '@/lib/seo'
 import type { SiteSetting } from '@/payload-types'
 
 import { poppins } from './fonts'
@@ -13,16 +15,6 @@ import './tokens.css'
 import './styles.css'
 
 export const dynamic = 'force-dynamic'
-
-const siteName = 'Paróquia Nossa Senhora Aparecida — Jardim Ingá'
-
-/** Default share image. A page that sets its own `openGraph.images` replaces it. */
-const shareImage = {
-  url: '/brand/og-image.png',
-  width: 1200,
-  height: 630,
-  alt: 'Paróquia Nossa Senhora Aparecida — Jardim Ingá, Luziânia-GO',
-}
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteURL()),
@@ -40,16 +32,8 @@ export const metadata: Metadata = {
     apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   manifest: '/manifest.webmanifest',
-  openGraph: {
-    type: 'website',
-    locale: 'pt_BR',
-    siteName,
-    images: [shareImage],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: [shareImage],
-  },
+  openGraph: baseOpenGraph,
+  twitter: baseTwitter,
 }
 
 export const viewport: Viewport = {
@@ -87,6 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {children}
         </main>
         <Footer settings={settings} />
+        <JsonLd data={siteJsonLd(settings)} />
       </body>
     </html>
   )

@@ -35,6 +35,7 @@ import { occurrenceKey } from '@/lib/event-occurrences'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/agenda' },
   title: 'Agenda paroquial',
   description:
     'Festas, encontros, formações e celebrações especiais da matriz e das capelas da Paróquia Nossa Senhora Aparecida.',

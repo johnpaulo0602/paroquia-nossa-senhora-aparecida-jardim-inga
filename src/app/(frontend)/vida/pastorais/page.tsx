@@ -8,6 +8,7 @@ import { getActivePastorals } from '@/components/life/queries'
 import { PageHeader } from '@/components/site/PageHeader'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/pastorais' },
   title: 'Pastorais e movimentos',
   description: 'Conheça as pastorais ativas e encontre caminhos para servir e participar.',
 }

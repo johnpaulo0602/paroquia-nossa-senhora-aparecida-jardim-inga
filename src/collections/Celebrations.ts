@@ -20,6 +20,12 @@ const validateDateRange: CollectionBeforeChangeHook = ({ data, originalDoc }) =>
     throw new APIError('A data "Vale até" precisa ser depois de "Vale a partir de".', 400)
   }
 
+  const time = 'time' in data ? data.time : originalDoc?.time
+  const endTime = 'endTime' in data ? data.endTime : originalDoc?.endTime
+  if (time && endTime && endTime <= time) {
+    throw new APIError('O horário "Termina às" precisa ser depois do horário de início.', 400)
+  }
+
   return data
 }
 
@@ -86,7 +92,18 @@ export const Celebrations: CollectionConfig = {
         { label: 'Sábado', value: 'saturday' },
       ],
     },
-    timeField({ name: 'time', label: 'Horário', required: true }),
+    {
+      type: 'row',
+      fields: [
+        timeField({ name: 'time', label: 'Horário', required: true, width: '50%' }),
+        timeField({
+          name: 'endTime',
+          label: 'Termina às',
+          width: '50%',
+          description: 'Opcional. Para horários com duração, como confissões das 15h às 17h.',
+        }),
+      ],
+    },
     {
       name: 'validFrom',
       label: 'Vale a partir de',
@@ -111,7 +128,10 @@ export const Celebrations: CollectionConfig = {
       name: 'notes',
       label: 'Observação para os fiéis',
       type: 'textarea',
-      admin: { placeholder: 'Ex.: Com bênção das crianças no primeiro domingo do mês' },
+      admin: {
+        placeholder: 'Ex.: Com bênção das crianças no primeiro domingo do mês',
+        description: 'Aparece nos detalhes do horário, quando a pessoa toca na missa.',
+      },
     },
     {
       name: 'active',

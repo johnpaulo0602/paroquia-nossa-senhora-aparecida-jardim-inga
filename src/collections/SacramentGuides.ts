@@ -90,6 +90,29 @@ export const SacramentGuides: CollectionConfig = {
       ],
     },
     {
+      name: 'faq',
+      label: 'Perguntas frequentes',
+      admin: {
+        description:
+          'Aparecem no fim da página e no Google como perguntas e respostas. Escreva a pergunta como as famílias perguntam e responda em poucas frases.',
+      },
+      type: 'array',
+      fields: [
+        {
+          name: 'question',
+          label: 'Pergunta',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'answer',
+          label: 'Resposta',
+          type: 'textarea',
+          required: true,
+        },
+      ],
+    },
+    {
       name: 'contactInfo',
       label: 'Com quem falar',
       type: 'richText',

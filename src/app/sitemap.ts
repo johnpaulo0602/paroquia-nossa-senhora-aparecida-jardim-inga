@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { getCMS } from '@/lib/payload'
 import { getSiteURL } from '@/lib/deploy-env'
+import { postPath } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,7 @@ const staticRoutes = [
   '/horarios',
   '/secretaria',
   '/contato',
-  '/paroquia',
+  '/historia-paroquia',
   '/padroeira',
   '/equipe',
   '/comunidades',
@@ -40,8 +41,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes.map((route) => ({ url: `${baseUrl}${route}` })),
-    ...posts.docs.map((post) => ({ url: `${baseUrl}/comunicacao/${post.slug}`, lastModified: post.updatedAt })),
-    ...events.docs.map((event) => ({ url: `${baseUrl}/eventos/${event.slug}`, lastModified: event.updatedAt })),
+    ...posts.docs.flatMap((post) => {
+      const path = postPath(post)
+      return path ? [{ url: `${baseUrl}${path}`, lastModified: post.updatedAt }] : []
+    }),
+    ...events.docs.map((event) => ({
+      url: `${baseUrl}/eventos/${event.slug}`,
+      lastModified: event.updatedAt,
+    })),
     ...communities.docs.map((community) => ({
       url: `${baseUrl}/comunidades/${community.slug}`,
       lastModified: community.updatedAt,

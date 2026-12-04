@@ -80,7 +80,7 @@ export function AgendaEmpty({
         ) : null}
         <Link
           className={styles.textLink}
-          href={community ? `/horarios?comunidade=${encodeURIComponent(community.slug ?? '')}` : '/horarios'}
+          href={community?.slug ? `/horarios?ver=capela&capela=${encodeURIComponent(community.slug)}` : '/horarios'}
         >
           <Icon name="clock" />
           {community

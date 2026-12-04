@@ -11,6 +11,7 @@ import { getCMS } from '@/lib/payload'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contribuir' },
   title: 'Dízimo e doações',
   description:
     'Formas de participação, dízimo, voluntariado e apoio à missão da Paróquia Nossa Senhora Aparecida.',
