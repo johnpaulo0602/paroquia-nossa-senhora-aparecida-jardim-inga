@@ -69,13 +69,16 @@ export default async function SpiritualityPage() {
           </div>
         </section>
 
-        <section aria-labelledby="spirituality-reflections-title">
-          <div className={styles.sectionHeading}>
-            <span className="eyebrow">Leituras para a caminhada</span>
-            <h2 id="spirituality-reflections-title">Leituras para refletir</h2>
-          </div>
-          <PostGrid posts={posts} />
-        </section>
+        {/* Only once there is something to read: an empty list says nothing to a visitor. */}
+        {posts.length > 0 && (
+          <section aria-labelledby="spirituality-reflections-title">
+            <div className={styles.sectionHeading}>
+              <span className="eyebrow">Leituras para a caminhada</span>
+              <h2 id="spirituality-reflections-title">Leituras para refletir</h2>
+            </div>
+            <PostGrid posts={posts} />
+          </section>
+        )}
         <PrayerCallout />
       </div>
     </div>

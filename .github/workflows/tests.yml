@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
-      # Cria o schema (push do Payload) e o conteúdo de demonstração, incluindo mídias.
+      # Cria o schema (push do Payload) e o conteúdo do site, do snapshot em scripts/seed-data.
       - name: Seed do banco de teste
         run: npm run seed
 
