@@ -236,7 +236,7 @@
   padding-left: 1.4em;
 }
 
-.body a {
+.body a:not(.attachmentLink) {
   color: var(--navy-800);
   font-weight: 600;
   text-decoration-color: var(--gold-500);
