@@ -5,7 +5,7 @@ import styles from '@/components/institutional/pages.module.css'
 import { Timeline } from '@/components/institutional/Timeline'
 import { PageHeader } from '@/components/site/PageHeader'
 import { StaticPicture } from '@/components/site/StaticPicture'
-import { historyPage, historyTimeline } from '@/content/history'
+import { historyPage, historyTimeline, patronTimeline } from '@/content/history'
 
 export const metadata: Metadata = {
   title: 'A história da nossa paróquia',
@@ -52,6 +52,24 @@ export default function ParishHistoryPage() {
           label="história da paróquia"
           idPrefix="historia"
           emptyMessage="Nenhum marco da história da paróquia foi publicado até o momento."
+        />
+
+        <section className={styles.introGrid} aria-labelledby="history-patron-title">
+          <div>
+            <span className="eyebrow">Nossa padroeira</span>
+            <h2 id="history-patron-title">A história de Nossa Senhora Aparecida.</h2>
+          </div>
+          <p>
+            Antes da nossa paróquia, houve uma pesca no rio Paraíba do Sul. Conheça como a imagem
+            encontrada por três pescadores se tornou a Padroeira do Brasil.
+          </p>
+        </section>
+
+        <Timeline
+          items={patronTimeline}
+          label="história da padroeira"
+          idPrefix="padroeira"
+          emptyMessage="A história da padroeira ainda não foi publicada."
         />
 
         <Callout
