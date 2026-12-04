@@ -858,6 +858,10 @@
     font-size: 30px;
   }
 
+  .massFollowing {
+    flex-basis: 100%;
+  }
+
   .massAll {
     margin-left: 0;
   }
@@ -1037,6 +1041,19 @@
 }
 
 @media (max-width: 480px) {
+  .massRow {
+    gap: var(--space-3);
+    padding: 14px;
+  }
+
+  .massTime {
+    font-size: 26px;
+  }
+
+  .massChevron {
+    display: none;
+  }
+
   .communityList {
     margin-inline: -18px;
     padding-inline: 18px;

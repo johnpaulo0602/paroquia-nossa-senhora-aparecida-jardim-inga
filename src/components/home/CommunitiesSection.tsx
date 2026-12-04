@@ -37,7 +37,6 @@ export function CommunitiesSection({
       />
       {communities.length ? (
         // A scrollable region must be reachable by keyboard (axe: scrollable-region-focusable).
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         <ul aria-label="Comunidades da paróquia" className={styles.communityList} tabIndex={0}>
           {communities.map((community) => {
             const cover = community.cover && typeof community.cover === 'object' && community.cover.url
