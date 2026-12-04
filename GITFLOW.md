@@ -218,7 +218,7 @@ gh pr create --base main --title "fix(forms): ..."
 | Workflow | Quando roda | O que faz | Bloqueia? |
 | --- | --- | --- | --- |
 | `Lint` | PR e push em `homolog`/`main` | ESLint, `tsc --noEmit`, confere se `payload-types.ts` e o importMap estão atualizados | Sim |
-| `Testes` | PR e push em `homolog`/`main` | Vitest e Playwright num Postgres descartável com o seed, e `next build` | Sim (Playwright ainda não, ver TODO em `tests.yml`) |
+| `Testes` | PR e push em `homolog`/`main` | Vitest e Playwright num Postgres descartável com o seed, e `next build` | Sim |
 | `Título do PR` | PR aberto ou editado | Título no padrão Conventional Commits (vira o commit do squash) | Sim |
 | `Segurança` | PR, push e toda segunda | Trivy (dependências, segredos, Dockerfile), SonarQube Cloud e revisão de dependências do PR | Não |
 | `Release` | Deploy da Vercel concluído | Tags e releases, ver passos 3 e 5 | — |
@@ -231,7 +231,7 @@ Os testes nunca usam o Neon: cada job sobe o próprio Postgres.
 Recomendado em Settings → Branches para `main` e `homolog`:
 
 - Exigir pull request antes do merge; bloquear push direto e force push.
-- Exigir os checks `ESLint`, `TypeScript e tipos do Payload`, `Integração (Vitest)`, `Build (next build)` e `Conventional Commits`.
+- Exigir os checks `ESLint`, `TypeScript e tipos do Payload`, `Integração (Vitest)`, `End-to-end (Playwright)`, `Build (next build)` e `Conventional Commits`.
 - Em `homolog`, permitir que `github-actions` faça push (bypass), para o workflow `Release` sincronizá-la com `main`.
 - Não permitir apagar a branch.
 - Em `main`, permitir só *merge commit*; em `homolog`, *squash*. Se a proteção impedir o commit de versão direto em `homolog`, faça-o por um PR curto de `release/vX.Y.Z` para `homolog`.

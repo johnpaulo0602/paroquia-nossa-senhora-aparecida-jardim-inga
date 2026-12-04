@@ -71,20 +71,10 @@ jobs:
       - name: Seed do banco de teste
         run: npm run seed
 
-      # TODO: tirar o continue-on-error quando os 8 testes que já falham forem corrigidos (a11y em
-      # /, /horarios, /contato, /contribuir e o seletor span[title="Dashboard"] em
-      # tests/helpers/login.ts). Até lá a falha vira aviso e o check fica verde.
-      - name: Playwright
-        id: e2e
-        continue-on-error: true
-        run: npm run test:e2e
-
-      - name: Aviso
-        if: steps.e2e.outcome == 'failure'
-        run: echo "::warning::Há testes e2e falhando (veja o passo Playwright). Eles ainda não bloqueiam o PR."
+      - run: npm run test:e2e
 
       - name: Guardar traces das falhas
-        if: steps.e2e.outcome == 'failure'
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results
