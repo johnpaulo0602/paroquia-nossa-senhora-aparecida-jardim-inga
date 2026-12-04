@@ -615,6 +615,9 @@ export interface Pastoral {
  */
 export interface Highlight {
   id: number;
+  /**
+   * Use arte pronta para cartazes e campanhas que já têm o texto na imagem. Para as demais fotos, use foto + texto.
+   */
   bannerType: 'art' | 'photo';
   /**
    * Na arte pronta, serve só para achar o banner aqui no painel.
@@ -638,7 +641,7 @@ export interface Highlight {
    */
   summary?: string | null;
   /**
-   * Qualquer foto. O texto fica ao lado, não em cima. Marque o ponto focal para o recorte no celular.
+   * Qualquer foto na horizontal, com pelo menos 1600 px de largura. O texto fica ao lado, não em cima. O site recorta a foto: marque o ponto focal para escolher o que nunca pode sair do quadro.
    */
   image?: (number | null) | Media;
   ctaLabel?: string | null;

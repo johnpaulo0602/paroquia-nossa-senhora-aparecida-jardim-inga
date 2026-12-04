@@ -103,7 +103,11 @@ export const Highlights: CollectionConfig = {
         { label: 'Arte pronta — a imagem já tem o texto', value: 'art' },
         { label: 'Foto + texto — o site escreve título e botão', value: 'photo' },
       ],
-      admin: { layout: 'vertical' },
+      admin: {
+        layout: 'vertical',
+        description:
+          'Use arte pronta para cartazes e campanhas que já têm o texto na imagem. Para as demais fotos, use foto + texto.',
+      },
     },
     {
       name: 'title',
@@ -163,7 +167,7 @@ export const Highlights: CollectionConfig = {
       admin: {
         condition: isPhoto,
         description:
-          'Qualquer foto. O texto fica ao lado, não em cima. Marque o ponto focal para o recorte no celular.',
+          'Qualquer foto na horizontal, com pelo menos 1600 px de largura. O texto fica ao lado, não em cima. O site recorta a foto: marque o ponto focal para escolher o que nunca pode sair do quadro.',
       },
     },
     {
