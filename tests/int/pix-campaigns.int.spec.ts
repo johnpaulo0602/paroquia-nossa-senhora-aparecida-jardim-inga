@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import type { Payload } from 'payload'
+import { describe, expect, it, vi } from 'vitest'
 
-import { isActiveCampaign, selectActiveCampaigns } from '@/lib/campaigns'
+import { getActiveCampaigns, isActiveCampaign, selectActiveCampaigns } from '@/lib/campaigns'
 import { buildPixPayload, crc16, normalizePixKey, sanitizeText } from '@/lib/pix/brcode'
 import { formatCNPJ, isValidCNPJ, pixKeyError } from '@/lib/pix/validate'
 
@@ -156,5 +157,17 @@ describe('campanhas ativas', () => {
       campaign({ endsAt: '2027-06-01T00:00:00.000Z', id: 'd' }),
     ]
     expect(selectActiveCampaigns(docs, now).map((doc) => doc.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('consulta só campanhas publicadas e dentro das datas, ordenadas pelo término', async () => {
+    const find = vi.fn().mockResolvedValue({
+      docs: [campaign({ id: 'a' }), campaign({ id: 'rascunho', _status: 'draft' })],
+    })
+    const docs = await getActiveCampaigns(now, { find } as unknown as Payload)
+    expect(docs.map((doc) => doc.id)).toEqual(['a'])
+    const args = find.mock.calls[0][0]
+    expect(args).toMatchObject({ collection: 'projects', sort: 'endsAt', limit: 3, draft: false })
+    expect(args.overrideAccess).toBe(false)
+    expect(JSON.stringify(args.where)).toContain(now.toISOString())
   })
 })
