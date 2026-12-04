@@ -32,6 +32,7 @@ import { Tags } from './collections/Tags'
 import { TitheInterests } from './collections/TitheInterests'
 import { Users } from './collections/Users'
 import { ContactPage } from './globals/ContactPage'
+import { ContributionPage } from './globals/ContributionPage'
 import { HomePage } from './globals/HomePage'
 import { SecretariatPage } from './globals/SecretariatPage'
 import { SiteSettings } from './globals/SiteSettings'
@@ -118,7 +119,7 @@ export default buildConfig({
     // Configurações
     Users,
   ],
-  globals: [HomePage, SecretariatPage, ContactPage, SiteSettings],
+  globals: [HomePage, SecretariatPage, ContactPage, ContributionPage, SiteSettings],
   i18n: {
     supportedLanguages: { pt },
     fallbackLanguage: 'pt',

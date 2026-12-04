@@ -129,12 +129,14 @@ export interface Config {
     'home-page': HomePage;
     'secretariat-page': SecretariatPage;
     'contact-page': ContactPage;
+    'contribution-page': ContributionPage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'secretariat-page': SecretariatPageSelect<false> | SecretariatPageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
+    'contribution-page': ContributionPageSelect<false> | ContributionPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -1631,6 +1633,9 @@ export interface Project {
   } | null;
   startsAt?: string | null;
   endsAt?: string | null;
+  /**
+   * Também é a imagem do card da campanha.
+   */
   cover?: (number | null) | Media;
   institutionalContacts?: {
     root: {
@@ -1648,6 +1653,24 @@ export interface Project {
     [k: string]: unknown;
   } | null;
   ctaLabel?: string | null;
+  /**
+   * Para onde o link de ação da campanha leva. Endereço completo (https://…) ou uma página do site (/secretaria). Vazio: leva a este projeto na página Projetos.
+   */
+  ctaHref?: string | null;
+  /**
+   * Mostra o projeto na página Dízimo e doações enquanto estiver publicado e dentro das datas. Preencha "Começa em" e "Termina em".
+   */
+  isCampaign?: boolean | null;
+  /**
+   * Até 2 informações curtas, ex.: "Bilhete R$ 20", "Sorteio 13 mar 2027".
+   */
+  highlights?:
+    | {
+        icon: 'ticket' | 'calendar' | 'clock' | 'map-pin' | 'package' | 'users' | 'hand-heart';
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Número menor aparece primeiro.
    */
@@ -2357,6 +2380,15 @@ export interface ProjectsSelect<T extends boolean = true> {
   cover?: T;
   institutionalContacts?: T;
   ctaLabel?: T;
+  ctaHref?: T;
+  isCampaign?: T;
+  highlights?:
+    | T
+    | {
+        icon?: T;
+        label?: T;
+        id?: T;
+      };
   order?: T;
   active?: T;
   origin?: T;
@@ -2722,7 +2754,43 @@ export interface ContactPage {
   createdAt?: string | null;
 }
 /**
- * Nome, endereço, telefones, redes sociais e horário da secretaria. Estes dados aparecem no rodapé e nas páginas Secretaria e Contato.
+ * Textos da página Dízimo e doações. O PIX e os contatos vêm de Dados da paróquia; as campanhas, de Projetos marcados como campanha.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contribution-page".
+ */
+export interface ContributionPage {
+  id: number;
+  /**
+   * Até 3 destinos. Sem nenhum, a seção não aparece. Textos a confirmar com a secretaria paroquial antes da publicação oficial.
+   */
+  destinations?:
+    | {
+        icon: 'church' | 'hand-heart' | 'book-open' | 'users' | 'heart-handshake';
+        title: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Opcional. O link "Ver prestação de contas" só aparece quando preenchido.
+   */
+  accountabilityUrl?: string | null;
+  /**
+   * A primeira pergunta aparece aberta. Sem nenhuma, a lista não aparece. Textos a confirmar com a secretaria paroquial antes da publicação oficial.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Nome, endereço, telefones, redes sociais, horário da secretaria e PIX. Estes dados aparecem no rodapé e nas páginas Secretaria, Contato e Dízimo e doações.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -3085,7 +3153,23 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * Aparece na página Dízimo e doações. Informe apenas canais confirmados pela paróquia.
+   * Dados do card "Doe por PIX" da página Dízimo e doações. O QR Code é gerado pelo site a partir destes dados. Enquanto a chave estiver vazia, a página mostra o contato da secretaria. Preencha só com dados confirmados pela paróquia.
+   */
+  pix?: {
+    keyType?: ('cnpj' | 'email' | 'phone' | 'random') | null;
+    key?: string | null;
+    /**
+     * Como aparece no app do banco ao confirmar o PIX.
+     */
+    beneficiaryName?: string | null;
+    cnpj?: string | null;
+    /**
+     * Vai no código do PIX (até 15 letras, sem acento).
+     */
+    city?: string | null;
+  };
+  /**
+   * Aparece no card "Fale com a secretaria" da página Dízimo e doações, usado enquanto o PIX não está preenchido. Informe apenas canais confirmados pela paróquia.
    */
   donationInfo?: {
     root: {
@@ -3182,6 +3266,31 @@ export interface ContactPageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contribution-page_select".
+ */
+export interface ContributionPageSelect<T extends boolean = true> {
+  destinations?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  accountabilityUrl?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -3208,6 +3317,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         secondOpensAt?: T;
         secondClosesAt?: T;
         id?: T;
+      };
+  pix?:
+    | T
+    | {
+        keyType?: T;
+        key?: T;
+        beneficiaryName?: T;
+        cnpj?: T;
+        city?: T;
       };
   donationInfo?: T;
   updatedAt?: T;

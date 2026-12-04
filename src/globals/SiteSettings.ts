@@ -3,6 +3,17 @@ import type { Field, GlobalConfig } from 'payload'
 import { isAdminOrEditor } from '@/access'
 import { validateWebAddress } from '@/fields/links'
 import { timeField } from '@/fields/time'
+import type { PixKeyType } from '@/lib/pix/brcode'
+import { formatCNPJ, isValidCNPJ, pixKeyError } from '@/lib/pix/validate'
+
+/** Name, CNPJ and city are required once the PIX key is filled in. */
+const requiredWithPixKey =
+  (message: string) =>
+  (value: unknown, { siblingData }: { siblingData: unknown }): true | string => {
+    const key = (siblingData as { key?: string } | undefined)?.key?.trim()
+    if (!key) return true
+    return typeof value === 'string' && value.trim() ? true : message
+  }
 
 const webAddress = (name: string, label: string, description?: string): Field => ({
   name,
@@ -18,7 +29,7 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: 'Configurações',
     description:
-      'Nome, endereço, telefones, redes sociais e horário da secretaria. Estes dados aparecem no rodapé e nas páginas Secretaria e Contato.',
+      'Nome, endereço, telefones, redes sociais, horário da secretaria e PIX. Estes dados aparecem no rodapé e nas páginas Secretaria, Contato e Dízimo e doações.',
   },
   access: {
     read: () => true,
@@ -166,12 +177,103 @@ export const SiteSettings: GlobalConfig = {
           label: 'Doações',
           fields: [
             {
+              name: 'pix',
+              label: 'PIX da paróquia',
+              type: 'group',
+              admin: {
+                description:
+                  'Dados do card "Doe por PIX" da página Dízimo e doações. O QR Code é gerado pelo site a partir destes dados. Enquanto a chave estiver vazia, a página mostra o contato da secretaria. Preencha só com dados confirmados pela paróquia.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'keyType',
+                      label: 'Tipo da chave',
+                      type: 'select',
+                      options: [
+                        { label: 'CNPJ', value: 'cnpj' },
+                        { label: 'E-mail', value: 'email' },
+                        { label: 'Telefone', value: 'phone' },
+                        { label: 'Chave aleatória', value: 'random' },
+                      ],
+                      admin: { width: '30%' },
+                      validate: (value: unknown, { siblingData }: { siblingData: unknown }) => {
+                        const key = (siblingData as { key?: string } | undefined)?.key?.trim()
+                        if (key && !value) return 'Escolha o tipo da chave.'
+                        return true
+                      },
+                    },
+                    {
+                      name: 'key',
+                      label: 'Chave PIX',
+                      type: 'text',
+                      admin: { width: '70%' },
+                      validate: (value: unknown, { siblingData }: { siblingData: unknown }) => {
+                        const key = typeof value === 'string' ? value.trim() : ''
+                        if (!key) return true
+                        const keyType = (siblingData as { keyType?: PixKeyType } | undefined)
+                          ?.keyType
+                        return pixKeyError(key, keyType) ?? true
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'beneficiaryName',
+                  label: 'Nome do favorecido',
+                  type: 'text',
+                  admin: {
+                    placeholder: 'Paróquia Nossa Senhora Aparecida',
+                    description: 'Como aparece no app do banco ao confirmar o PIX.',
+                  },
+                  validate: requiredWithPixKey('Informe o nome do favorecido.'),
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'cnpj',
+                      label: 'CNPJ',
+                      type: 'text',
+                      admin: { width: '50%', placeholder: '00.000.000/0000-00' },
+                      validate: (value: unknown, options: { siblingData: unknown }) => {
+                        const required = requiredWithPixKey('Informe o CNPJ.')(value, options)
+                        if (required !== true) return required
+                        if (typeof value === 'string' && value.trim() && !isValidCNPJ(value)) {
+                          return 'CNPJ inválido: confira os números.'
+                        }
+                        return true
+                      },
+                      hooks: {
+                        beforeChange: [
+                          ({ value }) => (typeof value === 'string' ? formatCNPJ(value) : value),
+                        ],
+                      },
+                    },
+                    {
+                      name: 'city',
+                      label: 'Cidade',
+                      type: 'text',
+                      admin: {
+                        width: '50%',
+                        placeholder: 'Luziânia',
+                        description: 'Vai no código do PIX (até 15 letras, sem acento).',
+                      },
+                      validate: requiredWithPixKey('Informe a cidade.'),
+                    },
+                  ],
+                },
+              ],
+            },
+            {
               name: 'donationInfo',
               label: 'Como doar',
               type: 'richText',
               admin: {
                 description:
-                  'Aparece na página Dízimo e doações. Informe apenas canais confirmados pela paróquia.',
+                  'Aparece no card "Fale com a secretaria" da página Dízimo e doações, usado enquanto o PIX não está preenchido. Informe apenas canais confirmados pela paróquia.',
               },
             },
           ],
