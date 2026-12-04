@@ -1,6 +1,7 @@
 import { Icon } from '@/components/site/Icon'
 import { dayHeading, relativeDay } from '@/lib/agenda'
 import type { Event } from '@/payload-types'
+import { occurrenceKey } from '@/lib/event-occurrences'
 
 import styles from './agenda.module.css'
 import { EventRow } from './EventRow'
@@ -42,7 +43,7 @@ export function DayGroup({
         </p>
       )}
       {events.length > 0 ? (
-        events.map((event) => <EventRow day={date} event={event} key={event.id} />)
+        events.map((event) => <EventRow day={date} event={event} key={occurrenceKey(event)} />)
       ) : (
         <p className={styles.dayEmpty}>Nenhum evento especial neste dia.</p>
       )}

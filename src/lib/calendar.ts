@@ -7,7 +7,32 @@ type CalendarEvent = {
   location?: string | null
   description?: string | null
   url?: string | null
+  /**
+   * For a recurring event: the first date in parish local time plus the RRULE/EXDATE values.
+   * Written with `TZID=America/Sao_Paulo` so "toda terça às 19h30" stays on Tuesday evening.
+   */
+  recurrence?: {
+    localStart: string
+    localEnd: string
+    rrule: string
+    exdates: string[]
+  } | null
 }
+
+const TZID = 'America/Sao_Paulo'
+
+/** Brasília has been UTC−3 all year since 2019. */
+const timezoneBlock = [
+  'BEGIN:VTIMEZONE',
+  `TZID:${TZID}`,
+  'BEGIN:STANDARD',
+  'DTSTART:19700101T000000',
+  'TZOFFSETFROM:-0300',
+  'TZOFFSETTO:-0300',
+  'TZNAME:-03',
+  'END:STANDARD',
+  'END:VTIMEZONE',
+]
 
 const escapeICS = (value: string) =>
   value
@@ -48,8 +73,14 @@ const eventLines = (event: CalendarEvent, now: Date) => {
     'BEGIN:VEVENT',
     `UID:${escapeICS(String(event.slug || event.id))}@paroquia-jardim-inga`,
     `DTSTAMP:${formatUTC(now)}`,
-    `DTSTART:${formatUTC(startsAt)}`,
-    `DTEND:${formatUTC(endsAt)}`,
+    ...(event.recurrence
+      ? [
+          `DTSTART;TZID=${TZID}:${event.recurrence.localStart}`,
+          `DTEND;TZID=${TZID}:${event.recurrence.localEnd}`,
+          `RRULE:${event.recurrence.rrule}`,
+          ...(event.recurrence.exdates.length ? [`EXDATE;TZID=${TZID}:${event.recurrence.exdates.join(',')}`] : []),
+        ]
+      : [`DTSTART:${formatUTC(startsAt)}`, `DTEND:${formatUTC(endsAt)}`]),
     `SUMMARY:${escapeICS(event.title)}`,
     `LOCATION:${escapeICS(event.location || '')}`,
     `DESCRIPTION:${escapeICS(event.description || '')}`,
@@ -69,8 +100,10 @@ const calendarHeader = [
 
 const serialize = (lines: string[]) => `${lines.map(foldLine).join('\r\n')}\r\n`
 
+const timezoneFor = (events: CalendarEvent[]) => (events.some((event) => event.recurrence) ? timezoneBlock : [])
+
 export const generateEventICS = (event: CalendarEvent, now = new Date()) =>
-  serialize([...calendarHeader, ...eventLines(event, now), 'END:VCALENDAR'])
+  serialize([...calendarHeader, ...timezoneFor([event]), ...eventLines(event, now), 'END:VCALENDAR'])
 
 /**
  * A subscribable feed (calendar apps refresh it on their own). Events without valid dates
@@ -95,6 +128,7 @@ export const generateCalendarFeedICS = (
     'X-WR-TIMEZONE:America/Sao_Paulo',
     'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
     'X-PUBLISHED-TTL:PT6H',
+    ...timezoneFor(events),
     ...body,
     'END:VCALENDAR',
   ])

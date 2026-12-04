@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { dayLabel, eventsOnDay, monthTitle, parishDateKey, parishHour, weekdayNames, weekdayShort, type GridDay } from '@/lib/agenda'
 import type { Event } from '@/payload-types'
+import { occurrenceKey } from '@/lib/event-occurrences'
 
 import styles from './agenda.module.css'
 
@@ -63,7 +64,7 @@ export function MonthGrid({
                       {dayLabel(day.key, { today, hasEvents: dayEvents.length > 0 }).replace(/^\d+/, '')}
                     </span>
                     {dayEvents.slice(0, 2).map((event) => (
-                      <span className={styles.gridPill} key={event.id}>
+                      <span className={styles.gridPill} key={occurrenceKey(event)}>
                         {parishDateKey(event.startsAt) === day.key && <strong>{parishHour(event.startsAt)} </strong>}
                         {event.title || 'Evento paroquial'}
                       </span>
