@@ -10,6 +10,7 @@ import { StaticPicture } from '@/components/site/StaticPicture'
 import { spiritualityPage as content } from '@/content/life'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/espiritualidade' },
   title: 'Espiritualidade',
   description: 'Oração, escuta da Palavra, liturgia diária e reflexões para a vida cristã.',
 }

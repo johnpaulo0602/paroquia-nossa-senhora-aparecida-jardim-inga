@@ -12,9 +12,11 @@ import {
   videoEmbedUrl,
 } from '@/components/communication/content'
 import { MediaImage } from '@/components/site/MediaImage'
+import { JsonLd } from '@/components/site/JsonLd'
 import { RichText } from '@/components/site/RichText'
 import { formatParishDate } from '@/lib/dates'
 import { getCMS } from '@/lib/payload'
+import { baseOpenGraph, breadcrumbJsonLd, canonical, postJsonLd } from '@/lib/seo'
 import type { Post } from '@/payload-types'
 
 import styles from '@/components/communication/communication.module.css'
@@ -42,8 +44,27 @@ const getPost = cache(async (slug: string) => {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const post = await getPost((await params).slug)
   if (!post) return { title: 'Publicação não encontrada' }
-  return { title: post.title, description: post.summary }
+  const cover = isMedia(post.cover) ? post.cover : null
+  return {
+    // Long headlines already name the parish: the site suffix would only push them past
+    // what search results show.
+    title: post.title.length > 50 ? { absolute: post.title } : post.title,
+    description: post.summary,
+    ...canonical(communicationPath(post.slug)),
+    openGraph: {
+      ...baseOpenGraph,
+      type: 'article',
+      title: post.title,
+      description: post.summary,
+      url: communicationPath(post.slug),
+      publishedTime: post.publishedAt || undefined,
+      modifiedTime: post.updatedAt,
+      ...(cover?.url ? { images: [{ url: cover.url, alt: cover.alt || post.title }] } : {}),
+    },
+  }
 }
+
+const communicationPath = (slug: string) => `/comunicacao/${encodeURIComponent(slug)}`
 
 export default async function PostPage({ params }: PageProps) {
   const post = await getPost((await params).slug)
@@ -88,6 +109,13 @@ export default async function PostPage({ params }: PageProps) {
   return (
     <div className="page">
       <div className="container">
+        <JsonLd data={postJsonLd(post, communicationPath(post.slug))} />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            ['Comunicação', '/comunicacao'],
+            [post.title, communicationPath(post.slug)],
+          ])}
+        />
         <article className={styles.article}>
           <Link className={styles.backLink} href="/comunicacao">
             <Icon name="arrowLeft" /> Comunicação da paróquia

@@ -13,6 +13,7 @@ import type { SiteSetting } from '@/payload-types'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/secretaria' },
   title: 'Secretaria paroquial',
   description:
     'Atendimento, expediente, missas da matriz, contatos e localização da Paróquia Nossa Senhora Aparecida.',

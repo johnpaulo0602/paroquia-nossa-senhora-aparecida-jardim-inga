@@ -13,8 +13,10 @@ import {
 } from '@/components/institutional/utils'
 import { MediaImage } from '@/components/site/MediaImage'
 import { PageHeader } from '@/components/site/PageHeader'
+import { JsonLd } from '@/components/site/JsonLd'
 import { RichText } from '@/components/site/RichText'
 import { getCMS } from '@/lib/payload'
+import { breadcrumbJsonLd, canonical, communityJsonLd } from '@/lib/seo'
 import { Icon } from '@/components/site/Icon'
 
 type CommunityPageProps = {
@@ -42,13 +44,16 @@ export async function generateMetadata({ params }: CommunityPageProps): Promise<
   const community = await getCommunity(slug)
   if (!community) return { title: 'Comunidade não encontrada' }
 
+  const where =
+    community.region && !community.region.includes('Jardim Ingá') ? ` (${community.region})` : ''
   return {
     title: community.name,
-    description:
-      community.region ||
-      `Informações e celebrações da comunidade ${community.name}, da Paróquia Nossa Senhora Aparecida.`,
+    description: `${community.name}${where}, da Paróquia Nossa Senhora Aparecida no Jardim Ingá, Luziânia-GO: endereço, horários de missa e contatos.`,
+    ...canonical(communityPath(community.slug)),
   }
 }
+
+const communityPath = (slug: string) => `/comunidades/${encodeURIComponent(slug)}`
 
 export default async function CommunityDetailPage({ params }: CommunityPageProps) {
   const { slug } = await params
@@ -95,6 +100,13 @@ export default async function CommunityDetailPage({ params }: CommunityPageProps
   return (
     <div className="page">
       <div className={`container ${styles.page}`}>
+        <JsonLd data={communityJsonLd(community, communityPath(community.slug))} />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            ['Comunidades', '/comunidades'],
+            [community.name, communityPath(community.slug)],
+          ])}
+        />
         <Link className={styles.backLink} href="/comunidades">
           <Icon name="arrowLeft" /> Todas as comunidades
         </Link>

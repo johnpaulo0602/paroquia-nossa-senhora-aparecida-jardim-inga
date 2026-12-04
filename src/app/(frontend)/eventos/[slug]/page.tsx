@@ -5,11 +5,13 @@ import { cache } from 'react'
 
 import { communityForEvent, eventLocation, fullEventDate } from '@/components/events/content'
 import { MediaImage } from '@/components/site/MediaImage'
+import { JsonLd } from '@/components/site/JsonLd'
 import { RichText } from '@/components/site/RichText'
 import { isDateKey } from '@/lib/agenda'
-import { formatParishTime } from '@/lib/dates'
+import { formatParishDate, formatParishTime } from '@/lib/dates'
 import { isRecurring } from '@/lib/event-occurrences'
 import { getCMS } from '@/lib/payload'
+import { breadcrumbJsonLd, canonical, eventJsonLd } from '@/lib/seo'
 import {
   normalizeSchedule,
   occurrenceDates,
@@ -81,9 +83,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const event = await getEvent((await params).slug)
   if (!event) return { title: 'Evento não encontrado' }
   const when = isRecurring(event) ? scheduleSummary(event) : `em ${fullEventDate(event.startsAt)}`
+  const title = event.title || 'Evento paroquial'
+  const date = formatParishDate(event.startsAt, { day: 'numeric', month: 'long', year: 'numeric' })
   return {
-    title: event.title || 'Evento paroquial',
+    // A one-time event carries its date, so separate editions of the same meeting do not
+    // share one title in search results (without the site suffix, which would run too long).
+    title: isRecurring(event) ? title : { absolute: `${title} — ${date}` },
     description: event.summary || `Detalhes do evento ${when}.`,
+    ...canonical(`/eventos/${encodeURIComponent(event.slug)}`),
   }
 }
 
@@ -122,6 +129,8 @@ export default async function EventPage({ params, searchParams }: PageProps) {
   return (
     <div className="page">
       <div className="container">
+        <JsonLd data={eventJsonLd(event, eventPath, occurrence, eventLocation(event))} />
+        <JsonLd data={breadcrumbJsonLd([['Agenda', '/agenda'], [title, eventPath]])} />
         <Link className={styles.backLink} href="/agenda"><Icon name="arrowLeft" /> Agenda paroquial</Link>
         <header className={styles.detailHeader}>
           <span className="eyebrow">Agenda paroquial</span>
