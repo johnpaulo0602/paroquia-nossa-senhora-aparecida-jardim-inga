@@ -1,18 +1,5 @@
 import type { StaticImage } from './types'
 
-/** Page "Dízimo e doações" (/contribuir). */
-export const contributionPage = {
-  title: 'Sua participação faz a comunidade.',
-  intro:
-    'Há muitas formas de contribuir: participar de uma pastoral, oferecer seu tempo e apoiar a missão paroquial.',
-  paragraphs: [
-    'Seja dizimista: converse com a secretaria sobre a pastoral do dízimo e as formas de participação.',
-    'Ofereça seu tempo: conheça as pastorais e procure a secretaria para saber onde servir.',
-    'Apoie uma campanha: a secretaria informa as campanhas em andamento.',
-  ],
-  donationNotice: 'Para doar, fale com a secretaria paroquial.',
-}
-
 /** Page "Espiritualidade" (/vida/espiritualidade). */
 export const spiritualityPage = {
   title: 'Cultive sua espiritualidade',

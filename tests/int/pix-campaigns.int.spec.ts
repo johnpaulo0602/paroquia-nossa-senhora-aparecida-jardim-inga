@@ -119,6 +119,7 @@ describe('PIX: chaves e CNPJ', () => {
 describe('campanhas ativas', () => {
   const now = new Date('2026-12-04T15:00:00.000Z')
   const campaign = (overrides: Record<string, unknown> = {}) => ({
+    id: '',
     isCampaign: true,
     active: true,
     _status: 'published' as const,
