@@ -28,11 +28,24 @@ How it fits together:
 
 Rules for changes:
 
-- Do schema and CMS work on `homolog` first. Push there, check the preview deployment, then merge `homolog` into `main`. Merging runs the pending migrations against production.
+- Do schema and CMS work on a branch cut from `homolog`, merge it into `homolog` through a PR, check the homolog preview deployment, then open a PR from `homolog` into `main`. Merging into `main` runs the pending migrations against production.
 - Never point a migration, seed, test run or `next dev` with schema push at the production database to try something out. Integration and e2e tests create and delete records.
 - Check which database the local `.env` targets before running anything that writes: `neon checkout homolog` points it at staging, `neon checkout production` at production. Both commands rewrite `DATABASE_URL` and the `AWS_*` variables.
 - Keep `PAYLOAD_DB_PUSH=false` when `.env` targets either Neon branch and change the schema through migrations (`npm run payload -- migrate:create <name>`, then `migrate`). Schema push leaves a `dev` row in `payload_migrations` that makes the next deploy hang on an interactive prompt.
 - `migrate:create` asks interactive "create or rename?" questions when tables or enums are both added and removed; it needs a terminal.
+
+## Branching and releases
+
+The full process is in `GITFLOW.md`. Follow it; do not improvise another flow.
+
+- Never commit directly to `main` or `homolog`. Start every task on a branch cut from an up-to-date `homolog`, named `<type>/<kebab-summary>` in Portuguese (`feat/historia-paroquia`, `fix/menu-mobile`). The only direct commit allowed is the version bump `chore(release): vX.Y.Z` on `homolog`.
+- Commit messages follow Conventional Commits (`feat(cms): ...`, `fix(forms): ...`), as in the existing history. PR titles to `homolog` follow it too, because they are squash-merged.
+- Work branch → `homolog`: PR, squash merge. `homolog` → `main`: PR titled `release: vX.Y.Z`, **merge commit only** (squash or rebase makes the two branches diverge).
+- Previews of work branches use the production database and skip migrations, so a branch with schema changes is validated only after it lands on `homolog`.
+- After the production deploy finishes: annotated tag `vX.Y.Z` on `main`, `gh release create` with release notes in Portuguese (template in `GITFLOW.md`), then fast-forward `homolog` to `main`.
+- Versions follow SemVer from the commit types since the last tag: `feat!`/`BREAKING CHANGE` → major, `feat` → minor, anything else → patch. Bump with `npm version <level> --no-git-tag-version`; the tag is created on `main`, not on `homolog`.
+- Hotfixes: `hotfix/*` from `main`, PR to `main`, patch release, then merge `main` back into `homolog`.
+- Do not push, open PRs, merge, tag or publish releases unless the user asks for that step.
 
 ## Media storage
 

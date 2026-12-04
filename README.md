@@ -33,6 +33,7 @@ Portal da Paróquia Nossa Senhora Aparecida, no Jardim Ingá (Diocese de Luziân
 - [Scripts](#scripts)
 - [Testes e verificação](#testes-e-verificação)
 - [Banco e mídias no Neon](#banco-e-mídias-no-neon-opcional)
+- [Fluxo de trabalho no Git](#fluxo-de-trabalho-no-git)
 - [Deploy na Vercel](#deploy-na-vercel)
 - [Produção com Docker](#produção-com-docker)
 - [Backup e restauração](#backup-e-restauração)
@@ -452,6 +453,17 @@ Observações:
 - `npm run dev` sincroniza o schema direto no banco (push). Depois disso, `payload migrate` pede uma confirmação interativa antes de aplicar novas migrações.
 - `scripts/backup.sh` e `scripts/restore.sh` cobrem apenas o Postgres e a pasta `media` do Docker, não o Neon.
 
+## Fluxo de trabalho no Git
+
+O processo completo está em [`GITFLOW.md`](GITFLOW.md). Em resumo:
+
+1. Cada tarefa é desenvolvida em uma branch própria criada a partir de `homolog` (`feat/*`, `fix/*`, `docs/*`...), com commits no padrão Conventional Commits.
+2. A branch vira um PR para `homolog` (*squash and merge*). O preview de homologação é publicado e as migrações rodam no Neon `homolog`, onde a mudança é validada.
+3. Com a homologação aprovada, a versão do `package.json` sobe em `homolog` e um PR de `homolog` para `main` (*merge commit*) leva tudo à produção.
+4. Depois do deploy de produção, `main` recebe a tag `vX.Y.Z` e uma release no GitHub com as notas de versão em português.
+
+Correções urgentes saem de `main` em uma branch `hotfix/*` e voltam para `homolog` depois da release.
+
 ## Deploy na Vercel
 
 O arquivo `vercel.json` define o build (`npm run ci`, que roda `scripts/ci.mjs`: aplica as migrações e depois o `next build`) e a região `cle1`, a mais próxima do banco Neon em `us-east-2`.
@@ -495,7 +507,7 @@ npm run dev
 
 Para voltar o `.env` à produção: `neon checkout production`. Se a branch do Neon for recriada, atualize os identificadores no topo de `src/lib/deploy-env.ts`.
 
-Para promover a homologação: faça o merge de `homolog` em `main`. O deploy de produção aplica as migrações pendentes, incluindo a que remove do banco as coleções e páginas que passaram para o código.
+Para promover a homologação: abra um PR de `homolog` para `main` e faça o merge (ver [`GITFLOW.md`](GITFLOW.md)). O deploy de produção aplica as migrações pendentes, incluindo a que remove do banco as coleções e páginas que passaram para o código.
 
 ## Produção com Docker
 
