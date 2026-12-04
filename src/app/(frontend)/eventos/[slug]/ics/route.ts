@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 
-import { eventLocation } from '@/components/events/content'
+import { toCalendarEvent } from '@/components/events/content'
 import { generateEventICS } from '@/lib/calendar'
 import { getCMS } from '@/lib/payload'
 
@@ -31,16 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const event = result.docs[0]
   if (!event) notFound()
 
-  const ics = generateEventICS({
-    id: event.id,
-    slug: event.slug,
-    title: event.title || 'Evento paroquial',
-    startsAt: event.startsAt,
-    endsAt: event.endsAt,
-    location: eventLocation(event),
-    description: event.summary || '',
-    url: `${new URL(request.url).origin}/eventos/${encodeURIComponent(event.slug)}`,
-  })
+  const ics = generateEventICS(toCalendarEvent(event, new URL(request.url).origin))
 
   return new Response(ics, {
     headers: {

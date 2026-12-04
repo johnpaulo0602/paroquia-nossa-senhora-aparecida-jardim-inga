@@ -10,6 +10,7 @@ import {
   readPublicContent,
 } from '@/access'
 import { editorialFields } from '@/fields/editorial'
+import { eventCategoryOptions } from '@/lib/event-categories'
 import { previewURL } from '@/lib/preview'
 
 const validateURL = (value: string | null | undefined): true | string => {
@@ -94,6 +95,15 @@ export const Events: CollectionConfig = {
       label: 'Em qual igreja ou comunidade?',
       type: 'relationship',
       relationTo: 'communities',
+    },
+    {
+      name: 'category',
+      label: 'Tipo',
+      type: 'select',
+      admin: {
+        description: 'Aparece como etiqueta na Agenda e serve de filtro. Deixe em branco se nenhum se encaixa.',
+      },
+      options: eventCategoryOptions,
     },
     {
       name: 'locationText',

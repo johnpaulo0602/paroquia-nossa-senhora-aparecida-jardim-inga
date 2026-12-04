@@ -50,3 +50,15 @@ export const fullEventDate = (value: string) =>
     month: 'long',
     year: 'numeric',
   })
+
+/** The fields an .ics entry needs, shared by the event download and the agenda feed. */
+export const toCalendarEvent = (event: Event, origin: string) => ({
+  id: event.id,
+  slug: event.slug,
+  title: event.title || 'Evento paroquial',
+  startsAt: event.startsAt,
+  endsAt: event.endsAt,
+  location: eventLocation(event),
+  description: event.summary || '',
+  url: `${origin}/eventos/${encodeURIComponent(event.slug)}`,
+})

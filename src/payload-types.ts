@@ -739,6 +739,10 @@ export interface Event {
   startsAt: string;
   endsAt: string;
   community?: (number | null) | Community;
+  /**
+   * Aparece como etiqueta na Agenda e serve de filtro. Deixe em branco se nenhum se encaixa.
+   */
+  category?: ('celebration' | 'formation' | 'pastoral' | 'community') | null;
   locationText?: string | null;
   cover?: (number | null) | Media;
   participationInfo?: {
@@ -1717,6 +1721,7 @@ export interface EventsSelect<T extends boolean = true> {
   startsAt?: T;
   endsAt?: T;
   community?: T;
+  category?: T;
   locationText?: T;
   cover?: T;
   participationInfo?: T;
