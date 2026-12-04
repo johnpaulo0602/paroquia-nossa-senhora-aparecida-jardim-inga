@@ -11,6 +11,7 @@ import { activeDuring, getCMS } from '@/lib/payload'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/projetos' },
   title: 'Projetos e parcerias',
   description:
     'Iniciativas comunitárias, ações sociais e formas de parceria com a Paróquia Nossa Senhora Aparecida.',

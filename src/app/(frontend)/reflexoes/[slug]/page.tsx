@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ReflectionArticle } from '@/components/life/ReflectionArticle'
 import styles from '@/components/life/life.module.css'
 import { getReflectionBySlug } from '@/components/life/queries'
+import { baseOpenGraph, canonical, postPath } from '@/lib/seo'
 
 type ReflectionPageProps = {
   params: Promise<{ slug: string }>
@@ -18,6 +19,8 @@ export async function generateMetadata({ params }: ReflectionPageProps): Promise
   return {
     title: post.title,
     description: post.summary,
+    ...canonical(postPath(post)),
+    openGraph: { ...baseOpenGraph, type: 'article', title: post.title, description: post.summary },
   }
 }
 

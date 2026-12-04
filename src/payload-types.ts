@@ -1491,6 +1491,16 @@ export interface SacramentGuide {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Aparecem no fim da página e no Google como perguntas e respostas. Escreva a pergunta como as famílias perguntam e responda em poucas frases.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   contactInfo?: {
     root: {
       type: string;
@@ -2198,6 +2208,13 @@ export interface SacramentGuidesSelect<T extends boolean = true> {
     | T
     | {
         text?: T;
+        id?: T;
+      };
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
         id?: T;
       };
   contactInfo?: T;

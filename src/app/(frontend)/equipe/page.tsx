@@ -13,6 +13,7 @@ import type { Person } from '@/payload-types'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/equipe' },
   title: 'Estrutura da paróquia',
   description: 'Conheça os sacerdotes e a equipe a serviço da comunidade.',
 }

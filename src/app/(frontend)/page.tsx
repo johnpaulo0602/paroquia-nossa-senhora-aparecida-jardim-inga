@@ -1,9 +1,22 @@
+import type { Metadata } from 'next'
+
 import { HomeSections } from '@/components/home/HomeSections'
 import { addDays, parishDateKey } from '@/lib/agenda'
 import { findEventOccurrences, firstOfEach } from '@/lib/event-occurrences'
 import { getNextCelebration } from '@/lib/next-celebration'
 import { type HeroSlide, highlightsToSlides } from '@/lib/hero-slides'
 import { activeDuring, getCMS } from '@/lib/payload'
+import { baseOpenGraph, baseTwitter } from '@/lib/seo'
+
+const description =
+  'Paróquia Nossa Senhora Aparecida no Jardim Ingá, Luziânia-GO: horários de missa e confissão, agenda, sacramentos, comunidades e notícias da paróquia.'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  description,
+  openGraph: { ...baseOpenGraph, description },
+  twitter: { ...baseTwitter, description },
+}
 
 export default async function Home() {
   const payload = await getCMS()

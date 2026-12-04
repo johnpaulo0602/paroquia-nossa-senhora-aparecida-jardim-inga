@@ -5,8 +5,10 @@ import styles from '@/components/life/life.module.css'
 import { getSacramentGuide } from '@/components/life/queries'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/batismo' },
   title: 'Batismo',
-  description: 'Preparação, requisitos e orientações para a celebração do Batismo.',
+  description:
+    'Como pedir o Batismo na Paróquia Nossa Senhora Aparecida, no Jardim Ingá: quem pode ser padrinho, documentos, preparação e perguntas frequentes.',
 }
 
 export default async function BaptismPage() {

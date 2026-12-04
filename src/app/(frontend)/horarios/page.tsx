@@ -41,8 +41,9 @@ import styles from '@/components/schedule/schedule.module.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Missas e horários',
-  description: 'Horários de missas, confissões e adoração na matriz e nas capelas da paróquia, com endereço e como chegar.',
+  alternates: { canonical: '/horarios' },
+  title: 'Missas e celebrações',
+  description: 'Horários de missas, confissões, adoração e celebrações nas comunidades da paróquia.',
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>

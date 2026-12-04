@@ -10,6 +10,7 @@ import { activeDuring, getCMS } from '@/lib/payload'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/comunicacao' },
   title: 'Comunicação da paróquia',
   description: 'Notícias, artigos, fotografias e vídeos da Paróquia Nossa Senhora Aparecida.',
 }

@@ -7,6 +7,7 @@ import styles from '@/components/life/life.module.css'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida' },
   title: 'Vida cristã',
   description: 'Orientações para os sacramentos, catequese, pastorais e vida de oração.',
 }

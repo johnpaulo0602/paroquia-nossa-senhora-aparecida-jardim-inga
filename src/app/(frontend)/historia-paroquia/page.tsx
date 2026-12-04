@@ -7,6 +7,7 @@ import { Timeline } from '@/components/institutional/Timeline'
 import { historyPage, historyTimeline, patronTimeline } from '@/content/history'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/historia-paroquia' },
   title: 'A história da nossa paróquia',
   description: 'Memórias de fé, encontros e vida em comunidade na Paróquia Nossa Senhora Aparecida.',
 }

@@ -7,6 +7,7 @@ import { Icon } from '@/components/site/Icon'
 import { patronPage, patronTimeline } from '@/content/patron'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/padroeira' },
   title: 'Nossa Senhora Aparecida',
   description: 'Conheça a história e os marcos da devoção à padroeira do Brasil.',
 }
