@@ -8,7 +8,7 @@ export const sitePageOptions = [
   { label: 'Missas e horários', value: '/horarios' },
   { label: 'Secretaria paroquial', value: '/secretaria' },
   { label: 'Contato', value: '/contato' },
-  { label: 'Nossa história', value: '/paroquia' },
+  { label: 'Nossa história', value: '/historia-paroquia' },
   { label: 'Nossa padroeira', value: '/padroeira' },
   { label: 'Clero e equipe', value: '/equipe' },
   { label: 'Comunidades', value: '/comunidades' },

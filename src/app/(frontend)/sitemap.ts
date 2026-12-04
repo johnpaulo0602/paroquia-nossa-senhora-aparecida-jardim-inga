@@ -12,7 +12,7 @@ const staticRoutes = [
   '/horarios',
   '/secretaria',
   '/contato',
-  '/paroquia',
+  '/historia-paroquia',
   '/padroeira',
   '/equipe',
   '/comunidades',
