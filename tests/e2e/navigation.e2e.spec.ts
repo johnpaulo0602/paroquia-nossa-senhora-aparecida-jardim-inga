@@ -56,7 +56,8 @@ test('dropdown fecha ao navegar e marca a seção atual', async ({ page }) => {
 })
 
 test('botões da faixa de contato do rodapé são legíveis', async ({ page }) => {
-  await page.goto('/')
+  // The contact band sits above the footer on every page except the home.
+  await page.goto('/agenda')
   const button = page.getByRole('link', { name: 'Ver comunicação' })
 
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')

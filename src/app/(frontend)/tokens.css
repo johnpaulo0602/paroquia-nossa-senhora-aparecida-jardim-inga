@@ -31,6 +31,9 @@
   --border-control: #7a8ea3; /* borders of inputs, selects, chips, secondary buttons · 3.4:1 on white */
   --on-dark: #ffffff;
   --on-dark-muted: #c7d5e5; /* secondary text on navy · 8:1 on navy-800 */
+  --on-dark-subtle: rgb(255 255 255 / 8%); /* raised rows and hover fills on navy */
+  --on-dark-line: rgb(255 255 255 / 12%); /* dividers on navy */
+  --gold-on-dark-subtle: rgb(217 192 138 / 18%); /* gold icon tile on navy */
 
   /* Feedback: form errors and confirmations */
   --danger-700: #7a1a14; /* error text · 10:1 on danger-50 */

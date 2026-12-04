@@ -1,0 +1,260 @@
+/*
+ * Base components shared by the home and, later, the rest of the site: Button, TextLink,
+ * IconTile, SectionHeader and Section. Every value comes from tokens.css.
+ */
+
+/* Button ----------------------------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  min-height: var(--control-h);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid var(--navy-800);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-6);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  vertical-align: 0;
+}
+
+.sm {
+  min-height: var(--target-min);
+  padding: 0 18px;
+}
+
+.primary {
+  background: var(--navy-800);
+  color: var(--on-dark);
+}
+
+.primary:hover {
+  border-color: var(--navy-600);
+  background: var(--navy-600);
+  color: var(--on-dark);
+}
+
+.secondary {
+  border-color: var(--border-control);
+  background: var(--paper);
+  color: var(--navy-800);
+}
+
+.secondary:hover {
+  background: var(--blue-50);
+  color: var(--navy-800);
+}
+
+/* Light and ghostDark sit on navy bands: the focus ring switches to the on-dark gold. */
+.light,
+.ghostDark {
+  --focus: var(--focus-on-dark);
+}
+
+.light {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--navy-800);
+}
+
+.light:hover {
+  border-color: var(--blue-100);
+  background: var(--blue-100);
+  color: var(--navy-800);
+}
+
+.ghostDark {
+  border-color: var(--blue-300);
+  background: transparent;
+  color: var(--on-dark);
+}
+
+.ghostDark:hover {
+  background: var(--on-dark-subtle);
+  color: var(--on-dark);
+}
+
+/* TextLink --------------------------------------------------------------------------------- */
+
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  color: var(--navy-800);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.textLink svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  vertical-align: 0;
+}
+
+a.textLink {
+  min-height: var(--target-min);
+}
+
+a.textLink:hover {
+  text-decoration: underline;
+}
+
+.textLinkOnDark {
+  --focus: var(--focus-on-dark);
+
+  color: var(--on-dark);
+}
+
+a.textLinkOnDark:hover {
+  color: var(--on-dark);
+}
+
+/* IconTile --------------------------------------------------------------------------------- */
+
+.tile {
+  display: inline-grid;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-md);
+}
+
+.tile svg {
+  width: calc(var(--tile-size) * 0.45);
+  height: calc(var(--tile-size) * 0.45);
+  vertical-align: 0;
+}
+
+.tile44 {
+  --tile-size: 44px;
+}
+
+.tile48 {
+  --tile-size: 48px;
+}
+
+.soft {
+  background: var(--blue-100);
+  color: var(--navy-800);
+}
+
+.solid {
+  background: var(--navy-800);
+  color: var(--on-dark);
+}
+
+.gold {
+  background: var(--gold-on-dark-subtle);
+  color: var(--gold-300);
+}
+
+/* SectionHeader ---------------------------------------------------------------------------- */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.headerIntro {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.headerCopy {
+  display: flex;
+  max-width: 640px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.headerCopy h2 {
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: 1.2;
+}
+
+.headerDark .headerCopy :global(.eyebrow) {
+  color: var(--gold-300);
+}
+
+.headerDark .headerCopy h2 {
+  color: var(--on-dark);
+}
+
+.headerDark .headerIntro {
+  color: var(--on-dark-muted);
+}
+
+/* Section ---------------------------------------------------------------------------------- */
+
+.section {
+  padding-block: 80px;
+}
+
+.paper {
+  background: var(--paper);
+}
+
+.blue50 {
+  background: var(--blue-50);
+}
+
+.navy {
+  --focus: var(--focus-on-dark);
+
+  background: var(--navy-800);
+  color: var(--on-dark);
+}
+
+.compact {
+  padding-block: 40px;
+}
+
+.flushTop {
+  padding-top: 0;
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding-block: 56px;
+  }
+
+  .compact {
+    padding-block: 24px;
+  }
+
+  .flushTop {
+    padding-top: 0;
+  }
+
+  .header,
+  .headerCopy {
+    gap: var(--space-2);
+  }
+}

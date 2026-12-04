@@ -2507,6 +2507,9 @@ export interface HomePage {
   communicationTitle?: string | null;
   communicationIntro?: string | null;
   participationTitle?: string | null;
+  /**
+   * Deixe uma linha em branco para começar um novo parágrafo. O primeiro aparece em destaque.
+   */
   participationBody?: string | null;
   participationImage?: (number | null) | Media;
   showAgenda?: boolean | null;

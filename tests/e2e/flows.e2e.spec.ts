@@ -41,8 +41,9 @@ test('páginas públicas não mostram placeholders nem texto de bastidor', async
   }
 })
 
-test('home mostra a próxima celebração com link para horários', async ({ page }) => {
+test('home mostra as missas do dia com link para todos os horários', async ({ page }) => {
   await page.goto('/')
-  const strip = page.getByRole('link', { name: /Próxima celebração/ })
-  await expect(strip).toHaveAttribute('href', '/horarios')
+  const today = page.getByRole('region', { name: 'Hoje na paróquia' })
+  await expect(today.getByRole('heading', { level: 3, name: /^(Missas de hoje|Próxima missa)/ })).toBeVisible()
+  await expect(today.getByRole('link', { name: /Todos os horários/ })).toHaveAttribute('href', '/horarios')
 })
