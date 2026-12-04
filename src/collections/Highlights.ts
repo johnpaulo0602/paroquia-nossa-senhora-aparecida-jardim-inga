@@ -11,6 +11,7 @@ import {
 } from '@/access'
 import { editorialFields } from '@/fields/editorial'
 import { externalLinkField, sitePageField } from '@/fields/links'
+import type { Highlight } from '@/payload-types'
 
 const validateDestination: CollectionBeforeChangeHook = ({ data }) => {
   let destination: unknown
@@ -35,11 +36,43 @@ const validateDestination: CollectionBeforeChangeHook = ({ data }) => {
     destination === null ||
     (typeof destination === 'string' && destination.trim() === '')
   ) {
-    throw new APIError('Escolha para onde o botão do banner leva.', 400)
+    throw new APIError('Escolha para onde o banner leva.', 400)
   }
 
   return data
 }
+
+const isBlank = (value: unknown) =>
+  value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+
+/**
+ * Each banner type needs its own fields. `data` holds only the fields being saved, so partial
+ * updates are checked against the stored document.
+ */
+export const validateBannerType: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+  const banner = { ...originalDoc, ...data }
+
+  if (banner.bannerType === 'art') {
+    if (isBlank(banner.artDesktop)) {
+      throw new APIError('Envie a arte para computador.', 400)
+    }
+    if (isBlank(banner.altText)) {
+      throw new APIError('Escreva o texto alternativo com o que está escrito na arte.', 400)
+    }
+  } else {
+    if (isBlank(banner.title)) {
+      throw new APIError('Escreva o título do banner.', 400)
+    }
+    if (isBlank(banner.image)) {
+      throw new APIError('Escolha a foto do banner.', 400)
+    }
+  }
+
+  return data
+}
+
+const isArt = (data: Partial<Highlight>) => data?.bannerType === 'art'
+const isPhoto = (data: Partial<Highlight>) => data?.bannerType !== 'art'
 
 export const Highlights: CollectionConfig = {
   slug: 'highlights',
@@ -49,8 +82,7 @@ export const Highlights: CollectionConfig = {
     defaultColumns: ['title', 'placement', 'order', 'startsAt', 'endsAt', '_status'],
     group: 'Notícias e avisos',
     hidden: hiddenUnless(...contentRoles),
-    description:
-      'As imagens grandes que passam no topo da página inicial e da página Notícias.',
+    description: 'As imagens grandes que passam no topo da página inicial e da página Notícias.',
   },
   access: {
     read: readPublicContent,
@@ -59,31 +91,80 @@ export const Highlights: CollectionConfig = {
     delete: isAdminOrEditor,
   },
   versions: { drafts: true },
-  hooks: { beforeChange: [enforcePublishPermission, validateDestination] },
+  hooks: { beforeChange: [enforcePublishPermission, validateBannerType, validateDestination] },
   fields: [
+    {
+      name: 'bannerType',
+      label: 'Tipo de banner',
+      type: 'radio',
+      required: true,
+      defaultValue: 'photo',
+      options: [
+        { label: 'Arte pronta — a imagem já tem o texto', value: 'art' },
+        { label: 'Foto + texto — o site escreve título e botão', value: 'photo' },
+      ],
+      admin: { layout: 'vertical' },
+    },
     {
       name: 'title',
       label: 'Título do banner',
       type: 'text',
+      admin: {
+        description: 'Na arte pronta, serve só para achar o banner aqui no painel.',
+      },
+    },
+    {
+      name: 'artDesktop',
+      label: 'Arte para computador',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        condition: isArt,
+        description: '1920 × 700 px (paisagem). O texto da arte deve ficar longe das bordas.',
+      },
+    },
+    {
+      name: 'artMobile',
+      label: 'Arte para celular',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        condition: isArt,
+        description: '1080 × 1350 px (vertical 4:5). Sem ela, o site usa a arte de computador.',
+      },
+    },
+    {
+      name: 'altText',
+      label: 'Texto alternativo (o que está escrito na arte)',
+      type: 'textarea',
+      admin: {
+        condition: isArt,
+        description:
+          'Lido por leitores de tela e pelo Google. Escreva as informações da arte: o que é, data, valor.',
+      },
     },
     {
       name: 'eyebrow',
       label: 'Texto pequeno acima do título',
       type: 'text',
-      admin: { placeholder: 'Ex.: Festa da padroeira' },
+      admin: { condition: isPhoto, placeholder: 'Ex.: Festa da padroeira' },
     },
     {
       name: 'summary',
       label: 'Frase de apoio',
       type: 'textarea',
-      admin: { description: 'Uma ou duas linhas abaixo do título.' },
+      admin: { condition: isPhoto, description: 'Uma ou duas linhas abaixo do título.' },
     },
     {
       name: 'image',
-      label: 'Imagem de fundo',
+      label: 'Foto',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Prefira imagens largas (paisagem), com pelo menos 1600 pixels de largura.' },
+      admin: {
+        condition: isPhoto,
+        description:
+          'Qualquer foto. O texto fica ao lado, não em cima. Marque o ponto focal para o recorte no celular.',
+      },
     },
     {
       type: 'row',
@@ -92,11 +173,11 @@ export const Highlights: CollectionConfig = {
           name: 'ctaLabel',
           label: 'Texto do botão',
           type: 'text',
-          admin: { width: '50%', placeholder: 'Ex.: Saiba mais' },
+          admin: { condition: isPhoto, width: '50%', placeholder: 'Ex.: Saiba mais' },
         },
         {
           name: 'destinationType',
-          label: 'Para onde o botão leva?',
+          label: 'Para onde o banner leva?',
           type: 'select',
           required: true,
           options: [

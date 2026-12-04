@@ -866,6 +866,7 @@ async function seedHighlights(
     })
     await upsert(payload, 'highlights', 'internalNotes', `seed:highlight:${postSlug}`, {
       ...demonstration,
+      bannerType: 'photo',
       title: slide.title.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''),
       eyebrow: slide.category,
       summary: slide.summary,

@@ -1,6 +1,7 @@
-import * as migration_20261106_095932_initial from './20261106_095932_initial';
-import * as migration_20261111_022624_media_blur_and_object_key from './20261111_022624_media_blur_and_object_key';
-import * as migration_20261111_035810_cms_simplification from './20261111_035810_cms_simplification';
+import * as migration_20261106_095932_initial from './20261106_095932_initial'
+import * as migration_20261111_022624_media_blur_and_object_key from './20261111_022624_media_blur_and_object_key'
+import * as migration_20261111_035810_cms_simplification from './20261111_035810_cms_simplification'
+import * as migration_20261204_012642_highlights_banner_type from './20261204_012642_highlights_banner_type'
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261111_035810_cms_simplification.up,
     down: migration_20261111_035810_cms_simplification.down,
-    name: '20261111_035810_cms_simplification'
+    name: '20261111_035810_cms_simplification',
   },
-];
+  {
+    up: migration_20261204_012642_highlights_banner_type.up,
+    down: migration_20261204_012642_highlights_banner_type.down,
+    name: '20261204_012642_highlights_banner_type',
+  },
+]

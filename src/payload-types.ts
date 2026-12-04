@@ -615,14 +615,30 @@ export interface Pastoral {
  */
 export interface Highlight {
   id: number;
+  bannerType: 'art' | 'photo';
+  /**
+   * Na arte pronta, serve só para achar o banner aqui no painel.
+   */
   title?: string | null;
+  /**
+   * 1920 × 700 px (paisagem). O texto da arte deve ficar longe das bordas.
+   */
+  artDesktop?: (number | null) | Media;
+  /**
+   * 1080 × 1350 px (vertical 4:5). Sem ela, o site usa a arte de computador.
+   */
+  artMobile?: (number | null) | Media;
+  /**
+   * Lido por leitores de tela e pelo Google. Escreva as informações da arte: o que é, data, valor.
+   */
+  altText?: string | null;
   eyebrow?: string | null;
   /**
    * Uma ou duas linhas abaixo do título.
    */
   summary?: string | null;
   /**
-   * Prefira imagens largas (paisagem), com pelo menos 1600 pixels de largura.
+   * Qualquer foto. O texto fica ao lado, não em cima. Marque o ponto focal para o recorte no celular.
    */
   image?: (number | null) | Media;
   ctaLabel?: string | null;
@@ -1595,7 +1611,11 @@ export interface PostsSelect<T extends boolean = true> {
  * via the `definition` "highlights_select".
  */
 export interface HighlightsSelect<T extends boolean = true> {
+  bannerType?: T;
   title?: T;
+  artDesktop?: T;
+  artMobile?: T;
+  altText?: T;
   eyebrow?: T;
   summary?: T;
   image?: T;
