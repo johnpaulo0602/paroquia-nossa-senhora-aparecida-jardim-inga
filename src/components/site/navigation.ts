@@ -45,7 +45,7 @@ export const headerGroups: NavGroup[] = [
   { label: 'Contato', links: [{ label: 'Contato', url: '/contato' }] },
 ]
 
-export const headerCta: NavLink = { label: 'Quero doar', url: '/contribuir' }
+export const headerCta: NavLink = { label: 'Quero doar', url: '/contribuir#pix' }
 
 export const footerGroups: NavGroup[] = [
   {

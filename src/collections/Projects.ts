@@ -11,12 +11,36 @@ import {
 } from '@/access'
 import { editorialFields } from '@/fields/editorial'
 
+/** Icons allowed in a campaign's highlights (Lucide names). */
+export const campaignHighlightIcons = [
+  { label: 'Bilhete', value: 'ticket' },
+  { label: 'Calendário', value: 'calendar' },
+  { label: 'Relógio', value: 'clock' },
+  { label: 'Local', value: 'map-pin' },
+  { label: 'Pacote', value: 'package' },
+  { label: 'Pessoas', value: 'users' },
+  { label: 'Mão com coração', value: 'hand-heart' },
+] as const
+
+const validateCtaHref = (value: unknown): true | string => {
+  if (typeof value !== 'string' || !value.trim()) return true
+  const href = value.trim()
+  if (href.startsWith('/') && !href.startsWith('//')) return true
+  try {
+    const url = new URL(href)
+    if (url.protocol === 'http:' || url.protocol === 'https:') return true
+  } catch {
+    // Falls through to the message below.
+  }
+  return 'Use um endereço completo (https://…) ou uma página do site começando com /.'
+}
+
 export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: 'Projeto', plural: 'Projetos' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'active', '_status'],
+    defaultColumns: ['title', 'isCampaign', 'active', '_status'],
     group: 'A paróquia',
     hidden: hiddenUnless(...contentRoles),
     description: 'Projetos sociais e parcerias mostrados na página Projetos e parcerias.',
@@ -32,6 +56,9 @@ export const Projects: CollectionConfig = {
     beforeChange: [
       enforcePublishPermission,
       ({ data }) => {
+        if (data.isCampaign && data._status === 'published' && (!data.startsAt || !data.endsAt)) {
+          throw new Error('Campanhas precisam das datas de início e de término.')
+        }
         if (
           data.startsAt &&
           data.endsAt &&
@@ -77,6 +104,7 @@ export const Projects: CollectionConfig = {
     {
       name: 'cover',
       label: 'Imagem do projeto',
+      admin: { description: 'Também é a imagem do card da campanha.' },
       type: 'upload',
       relationTo: 'media',
     },
@@ -90,6 +118,71 @@ export const Projects: CollectionConfig = {
       label: 'Texto do botão',
       admin: { placeholder: 'Ex.: Quero apoiar' },
       type: 'text',
+    },
+    {
+      name: 'ctaHref',
+      label: 'Link do botão',
+      type: 'text',
+      validate: validateCtaHref,
+      admin: {
+        placeholder: 'https:// ou /pagina',
+        description:
+          'Para onde o link de ação da campanha leva. Endereço completo (https://…) ou uma página do site (/secretaria). Vazio: leva a este projeto na página Projetos.',
+      },
+    },
+    {
+      type: 'collapsible',
+      label: 'Campanha',
+      admin: {
+        description:
+          'Campanhas aparecem em "Campanhas em andamento", na página Dízimo e doações, entre as datas de início e de término.',
+      },
+      fields: [
+        {
+          name: 'isCampaign',
+          label: 'É uma campanha',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Mostra o projeto na página Dízimo e doações enquanto estiver publicado e dentro das datas. Preencha "Começa em" e "Termina em".',
+          },
+        },
+        {
+          name: 'highlights',
+          label: 'Destaques',
+          labels: { singular: 'Destaque', plural: 'Destaques' },
+          type: 'array',
+          maxRows: 2,
+          admin: {
+            condition: (data) => Boolean(data?.isCampaign),
+            description: 'Até 2 informações curtas, ex.: "Bilhete R$ 20", "Sorteio 13 mar 2027".',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'icon',
+                  label: 'Ícone',
+                  type: 'select',
+                  required: true,
+                  defaultValue: 'ticket',
+                  options: [...campaignHighlightIcons],
+                  admin: { width: '35%' },
+                },
+                {
+                  name: 'label',
+                  label: 'Texto',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '65%' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       name: 'order',

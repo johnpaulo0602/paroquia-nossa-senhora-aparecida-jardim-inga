@@ -15,6 +15,7 @@
   --blue-100: #dcebf5; /* selection, chips */
   --blue-50: #f3f7fb; /* soft surfaces */
   --surface-strong: #edf3f8; /* hover surface, date badges */
+  --blue-100-soft: rgb(220 235 245 / 45%); /* hover fill of list rows (blue-100 at 45%) */
 
   /* Color · gold */
   --gold-500: #b9944f; /* decorative only (2.8:1): ornaments, never a state indicator */

@@ -65,7 +65,7 @@ export default function TitheWallPage() {
           </ol>
         </section>
 
-        <section className={styles.registration} aria-labelledby="interest-title">
+        <section className={styles.registration} aria-labelledby="interest-title" id="interesse">
           <div>
             <span className="eyebrow">Caminhe conosco</span>
             <h2 id="interest-title">
