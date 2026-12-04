@@ -196,6 +196,7 @@ Cada **coleção** descreve um tipo de conteúdo com vários registros (notícia
 | Menu no painel | Nome no painel | Coleção (slug) | Para que serve |
 | --- | --- | --- | --- |
 | Notícias e avisos | Notícias | `posts` | Notícias, artigos, reflexões, álbuns de fotos e vídeos |
+| Notícias e avisos | Assuntos | `tags` | Assuntos das notícias; cada um vira um filtro em `/comunicacao?assunto=` |
 | Notícias e avisos | Banners do carrossel | `highlights` | Imagens grandes do topo da página inicial e de Notícias |
 | Notícias e avisos | Avisos | `notices` | Faixas de recado com período de exibição |
 | Missas e agenda | Missas e horários | `celebrations` | Horários fixos de missas, confissões e adoração |
@@ -207,11 +208,13 @@ Cada **coleção** descreve um tipo de conteúdo com vários registros (notícia
 | A paróquia | Sacramentos | `sacrament-guides` | Orientações de batismo, catequese e matrimônio |
 | A paróquia | Projetos | `projects` | Projetos e parcerias |
 | A paróquia | Patrocinadores | `sponsors` | Patrocinadores (só aparecem depois de aprovados) |
+| Comunicação | Avisos de leitores | `content-reports` | Problemas apontados pelo botão "Avise a paróquia" de cada artigo |
 | Mensagens recebidas | Fale conosco | `contact-messages` | Mensagens do formulário de contato |
 | Mensagens recebidas | Pedidos de sacramentos | `sacrament-requests` | Pedidos de batismo e casamento |
 | Mensagens recebidas | Interessados no dízimo | `tithe-interests` | Pedidos de contato sobre o dízimo |
 | Mensagens recebidas | Inscritos nas novidades | `newsletter-subscribers` | E-mails inscritos na newsletter |
 | Imagens | Imagens | `media` | Fotos e artes; para enviar, só a descrição é obrigatória |
+| Imagens | Documentos | `documents` | PDFs do material de apoio dos artigos |
 | Configurações | Usuários | `users` | Quem entra no painel e o que pode fazer |
 
 Cada função vê só os menus que usa: a secretaria vê as mensagens recebidas, colaboradores e editores veem o conteúdo, e só o administrador vê usuários.
@@ -372,6 +375,21 @@ A identidade é azul-marinho, dourado e Poppins. Os valores ficam em `src/app/(f
 | **Raios e sombras** | 8, 12, 20 e pill; sombras `--shadow-sm` (cards) e `--shadow` (dropdown, drawer). |
 | **Movimento** | `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, `--ease-out`. Tudo desligado com `prefers-reduced-motion`. |
 | **Ícones** | [Lucide](https://lucide.dev) via `lucide-react`, pela mesma API `<Icon name="…" />`. O `SmartLink` adiciona o ícone de link externo sozinho. |
+
+### Tooltip
+
+Botões só de ícone usam `Tooltip` (`src/components/ui/Tooltip`) com o mesmo texto do `aria-label`:
+
+```tsx
+<Tooltip label="Copiar link" confirmLabel="Link copiado" confirmed={copied}>
+  <button aria-label="Copiar link" type="button">…</button>
+</Tooltip>
+```
+
+- Abre no hover depois de 300ms (só com mouse) e na hora no foco por teclado; fecha ao sair, no blur e com Esc.
+- Fica acima do botão, ou abaixo quando falta espaço, sem sair da tela. Não aparece no toque nem na impressão.
+- O balão é `aria-hidden`: o leitor de tela já lê o `aria-label`. `confirmLabel` é anunciado numa região `aria-live`.
+- Em uso: compartilhar do artigo, setas do carrossel, setas de mês da Agenda e o Fechar das janelas.
 
 Testes de integração barram desvios: `tests/int/design-tokens.int.spec.ts` falha com cor fora dos tokens, e `tests/int/breakpoints.int.spec.ts` falha com breakpoint fora dos quatro.
 

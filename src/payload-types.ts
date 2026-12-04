@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     posts: Post;
+    tags: Tag;
     highlights: Highlight;
     notices: Notice;
     celebrations: Celebration;
@@ -83,7 +84,9 @@ export interface Config {
     'sacrament-requests': SacramentRequest;
     'tithe-interests': TitheInterest;
     'newsletter-subscribers': NewsletterSubscriber;
+    'content-reports': ContentReport;
     media: Media;
+    documents: Document;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -93,6 +96,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     posts: PostsSelect<false> | PostsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
     highlights: HighlightsSelect<false> | HighlightsSelect<true>;
     notices: NoticesSelect<false> | NoticesSelect<true>;
     celebrations: CelebrationsSelect<false> | CelebrationsSelect<true>;
@@ -108,7 +112,9 @@ export interface Config {
     'sacrament-requests': SacramentRequestsSelect<false> | SacramentRequestsSelect<true>;
     'tithe-interests': TitheInterestsSelect<false> | TitheInterestsSelect<true>;
     'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>;
+    'content-reports': ContentReportsSelect<false> | ContentReportsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -214,9 +220,25 @@ export interface Post {
   sourceUrl?: string | null;
   communities?: (number | Community)[] | null;
   pastorals?: (number | Pastoral)[] | null;
+  /**
+   * Um PDF ou link que o leitor pode abrir, como um roteiro ou folheto. Aparece como um cartão depois do segundo parágrafo.
+   */
+  attachment?: {
+    title?: string | null;
+    description?: string | null;
+    file?: (number | null) | Document;
+    /**
+     * Use quando o PDF está em outro site.
+     */
+    externalUrl?: string | null;
+  };
   relatedPosts?: (number | Post)[] | null;
   publishedAt?: string | null;
   category?: ('general' | 'church-brazil' | 'pope-vatican' | 'communities-pastorals' | 'community-memory') | null;
+  /**
+   * Palavras-chave que aparecem no fim do texto, como Advento ou Natal.
+   */
+  tags?: (number | Tag)[] | null;
   /**
    * O conteúdo de demonstração some do site quando SHOW_DEMO_CONTENT é "false".
    */
@@ -606,6 +628,45 @@ export interface Pastoral {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Arquivos PDF (roteiros, folhetos, cartas) que as notícias oferecem para abrir.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  title: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Palavras-chave das notícias. Aparecem no fim de cada publicação e filtram a página Notícias.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * As imagens grandes que passam no topo da página inicial e da página Notícias.
@@ -1751,6 +1812,23 @@ export interface NewsletterSubscriber {
   createdAt: string;
 }
 /**
+ * Avisos enviados pelo link "Algo errado nesta página?" no fim das notícias. Filtre pelo andamento para ver os novos.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-reports".
+ */
+export interface ContentReport {
+  id: number;
+  post?: (number | null) | Post;
+  pageUrl: string;
+  reason: 'wrong-info' | 'broken-link' | 'inappropriate' | 'other';
+  details?: string | null;
+  contact?: string | null;
+  status: 'new' | 'reviewing' | 'resolved';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Quem pode entrar no painel e o que cada pessoa pode fazer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1807,6 +1885,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
       } | null)
     | ({
         relationTo: 'highlights';
@@ -1869,8 +1951,16 @@ export interface PayloadLockedDocument {
         value: number | NewsletterSubscriber;
       } | null)
     | ({
+        relationTo: 'content-reports';
+        value: number | ContentReport;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
       } | null)
     | ({
         relationTo: 'users';
@@ -1944,9 +2034,18 @@ export interface PostsSelect<T extends boolean = true> {
   sourceUrl?: T;
   communities?: T;
   pastorals?: T;
+  attachment?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        file?: T;
+        externalUrl?: T;
+      };
   relatedPosts?: T;
   publishedAt?: T;
   category?: T;
+  tags?: T;
   origin?: T;
   verification?: T;
   reviewedAt?: T;
@@ -1954,6 +2053,17 @@ export interface PostsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2347,6 +2457,20 @@ export interface NewsletterSubscribersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-reports_select".
+ */
+export interface ContentReportsSelect<T extends boolean = true> {
+  post?: T;
+  pageUrl?: T;
+  reason?: T;
+  details?: T;
+  contact?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2405,6 +2529,25 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

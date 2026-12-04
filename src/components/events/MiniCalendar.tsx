@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { Icon } from '@/components/site/Icon'
+import { Tooltip } from '@/components/ui/Tooltip'
 import { dayLabel, monthTitle, weekdayNames, type GridDay } from '@/lib/agenda'
 
 import styles from './agenda.module.css'
@@ -45,12 +46,16 @@ export function MiniCalendar({
           <Link className={styles.todayButton} href={todayHref}>
             Hoje
           </Link>
-          <Link aria-label="Mês anterior" className={styles.iconButton} href={previousHref}>
-            <Icon name="chevron-left" />
-          </Link>
-          <Link aria-label="Próximo mês" className={styles.iconButton} href={nextHref}>
-            <Icon name="chevron-right" />
-          </Link>
+          <Tooltip label="Mês anterior">
+            <Link aria-label="Mês anterior" className={styles.iconButton} href={previousHref}>
+              <Icon name="chevron-left" />
+            </Link>
+          </Tooltip>
+          <Tooltip label="Próximo mês">
+            <Link aria-label="Próximo mês" className={styles.iconButton} href={nextHref}>
+              <Icon name="chevron-right" />
+            </Link>
+          </Tooltip>
         </div>
       </div>
       <table aria-labelledby={titleId} className={styles.miniTable}>

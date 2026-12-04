@@ -12,6 +12,7 @@ import { MiniCalendar } from '@/components/events/MiniCalendar'
 import { MonthGrid } from '@/components/events/MonthGrid'
 import { WeekStrip } from '@/components/events/WeekStrip'
 import { Icon } from '@/components/site/Icon'
+import { Tooltip } from '@/components/ui/Tooltip'
 import { RichText } from '@/components/site/RichText'
 import {
   activeFilterCount,
@@ -159,12 +160,16 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
                   <Link className={styles.todayButton} href={todayHref} scroll={false}>
                     Hoje
                   </Link>
-                  <Link aria-label="Mês anterior" className={styles.iconButton} href={monthHref(-1)} scroll={false}>
-                    <Icon name="chevron-left" />
-                  </Link>
-                  <Link aria-label="Próximo mês" className={styles.iconButton} href={monthHref(1)} scroll={false}>
-                    <Icon name="chevron-right" />
-                  </Link>
+                  <Tooltip label="Mês anterior">
+                    <Link aria-label="Mês anterior" className={styles.iconButton} href={monthHref(-1)} scroll={false}>
+                      <Icon name="chevron-left" />
+                    </Link>
+                  </Tooltip>
+                  <Tooltip label="Próximo mês">
+                    <Link aria-label="Próximo mês" className={styles.iconButton} href={monthHref(1)} scroll={false}>
+                      <Icon name="chevron-right" />
+                    </Link>
+                  </Tooltip>
                 </div>
               </div>
               <MonthGrid
