@@ -118,8 +118,8 @@ test.describe('carrossel híbrido da home', () => {
     const title = await slide.getByRole('heading', { name: PHOTO_TITLE }).boundingBox()
     expect(photo!.y + photo!.height).toBeLessThanOrEqual(title!.y)
 
-    // The next-celebration strip (or whatever follows) starts above the fold.
-    const next = await carousel.locator('xpath=following-sibling::*[1]').boundingBox()
+    // The "Hoje na paróquia" band starts above the fold.
+    const next = await page.getByRole('region', { name: 'Hoje na paróquia' }).boundingBox()
     expect(next!.y).toBeLessThan(812)
   })
 })
