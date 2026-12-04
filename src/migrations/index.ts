@@ -1,3 +1,11 @@
+import * as migration_20261106_095932_initial from './20261106_095932_initial';
+import * as migration_20261111_022624_media_blur_and_object_key from './20261111_022624_media_blur_and_object_key';
+import * as migration_20261111_035810_cms_simplification from './20261111_035810_cms_simplification';
+import * as migration_20261204_012642_highlights_banner_type from './20261204_012642_highlights_banner_type';
+import * as migration_20261204_024337_events_category from './20261204_024337_events_category';
+import * as migration_20261204_042930_events_recurrence from './20261204_042930_events_recurrence';
+import * as migration_20261204_044847_historia_paroquia_path from './20261204_044847_historia_paroquia_path';
+import * as migration_20261204_045351_schedule_feast_end_time from './20261204_045351_schedule_feast_end_time';
 import * as migration_20261106_095932_initial from './20261106_095932_initial'
 import * as migration_20261111_022624_media_blur_and_object_key from './20261111_022624_media_blur_and_object_key'
 import * as migration_20261111_035810_cms_simplification from './20261111_035810_cms_simplification'
@@ -45,6 +53,11 @@ export const migrations = [
     name: '20261204_044847_historia_paroquia_path',
   },
   {
+    up: migration_20261204_045351_schedule_feast_end_time.up,
+    down: migration_20261204_045351_schedule_feast_end_time.down,
+    name: '20261204_045351_schedule_feast_end_time'
+  },
+];
     up: migration_20261204_051332_sacrament_guides_faq.up,
     down: migration_20261204_051332_sacrament_guides_faq.down,
     name: '20261204_051332_sacrament_guides_faq',

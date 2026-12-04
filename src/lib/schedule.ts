@@ -1,85 +1,303 @@
-const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+/**
+ * Weekly celebration rules (Celebrations) plus day exceptions (CelebrationExceptions), resolved
+ * into what happens on each day. Pure functions only: /horarios, the home, the agenda, the
+ * .ics routes and the tests share them.
+ *
+ * Dates are `YYYY-MM-DD` and times `HH:mm`, both in the parish time zone (America/Sao_Paulo).
+ */
+import { addDays, dayAndMonth, weekdayNames, weekdayOf, weekdayShort } from './agenda'
 
-type Relation = number | string | { id: number | string; name?: string | null }
+export const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const
+
+export type CelebrationType = 'mass' | 'confession' | 'adoration' | 'other'
+export type CelebrationStatus = 'regular' | 'extra' | 'changed' | 'cancelled'
 type Origin = 'official' | 'research' | 'archive' | 'demonstration' | null
 
-type CelebrationRule = {
+export type CommunityLike = {
+  id: number | string
+  name?: string | null
+  slug?: string | null
+  type?: string | null
+  region?: string | null
+}
+type Relation = number | string | CommunityLike
+
+export type CelebrationRule = {
   id: number | string
   title: string
-  celebrationType: 'mass' | 'confession' | 'adoration' | 'other'
+  celebrationType?: CelebrationType | null
   community: Relation
   weekday: string
   time: string
+  endTime?: string | null
   validFrom?: string | null
   validTo?: string | null
   active?: boolean | null
+  notes?: string | null
   origin?: Origin
 }
 
-type CelebrationException = {
+export type CelebrationException = {
   id: number | string
   title: string
-  celebration?: Relation | null
+  celebration?: number | string | { id: number | string } | null
   community: Relation
   date: string
-  exceptionType: 'cancellation' | 'change' | 'extra'
+  exceptionType: 'cancellation' | 'change' | 'extra' | 'feast'
   newTime?: string | null
   reason?: string | null
+  feastName?: string | null
   origin?: Origin
 }
 
-const relationID = (relation: Relation | null | undefined) =>
+export type DayCelebration = {
+  /** Stable id for URLs (`?missa=`): the rule id, or `extra-<id>` for an extra celebration. */
+  id: string
+  date: string
+  time: string
+  endTime: string | null
+  /** The usual time, when this day's time changed. */
+  previousTime: string | null
+  status: CelebrationStatus
+  feastName: string | null
+  /** The rule's title, or the extra celebration's own title ("Missa solene"). */
+  title: string
+  celebrationType: CelebrationType
+  community: Relation
+  /** The weekly rule behind it (null for an extra celebration). */
+  celebration: CelebrationRule | null
+  /** The exception that changed it, if any (the feast exception when only a feast applies). */
+  exception: CelebrationException | null
+  /** The explanation for the faithful written on the exception. */
+  reason: string | null
+  origin: Origin
+}
+
+export const celebrationTypeLabels: Record<CelebrationType, string> = {
+  mass: 'Santa Missa',
+  confession: 'Confissão',
+  adoration: 'Adoração',
+  other: 'Celebração',
+}
+
+const relationID = (relation: Relation | CelebrationException['celebration'] | null | undefined) =>
   relation && typeof relation === 'object' ? relation.id : relation
+
+const sameID = (a: unknown, b: unknown) => a !== null && a !== undefined && String(a) === String(b)
+
+export const communityOf = (relation: Relation | null | undefined): CommunityLike | null =>
+  relation && typeof relation === 'object' ? relation : null
 
 const dateOnly = (value: string) => value.slice(0, 10)
 
-const withinValidity = (rule: CelebrationRule, date: string) =>
+export const ruleValidOn = (rule: CelebrationRule, date: string) =>
+  rule.active !== false &&
   (!rule.validFrom || dateOnly(rule.validFrom) <= date) &&
   (!rule.validTo || dateOnly(rule.validTo) >= date)
 
+const minutes = (time: string) => {
+  const [hour, minute] = time.split(':').map(Number)
+  return hour * 60 + minute
+}
+
+const fromMinutes = (total: number) => {
+  const clamped = Math.max(0, Math.min(total, 23 * 60 + 59))
+  return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`
+}
+
+const matchesType = (type: CelebrationType, wanted?: CelebrationType | null) => !wanted || type === wanted
+
+/**
+ * Everything that happens on one day, exceptions applied: regular celebrations, changed
+ * times (with the usual one in `previousTime`), extra celebrations, feasts and cancellations.
+ * Cancelled celebrations stay in the list with `status: 'cancelled'` so the page can say so.
+ */
+export function getCelebrationsForDay(
+  date: string,
+  {
+    rules,
+    exceptions,
+    type,
+  }: { rules: CelebrationRule[]; exceptions: CelebrationException[]; type?: CelebrationType | null },
+): DayCelebration[] {
+  const daily = exceptions.filter((exception) => dateOnly(exception.date) === date)
+  const weekday = weekdays[weekdayOf(date)]
+
+  const regular = rules
+    .filter((rule) => rule.weekday === weekday && ruleValidOn(rule, date))
+    .filter((rule) => matchesType(rule.celebrationType || 'other', type))
+    .map((rule): DayCelebration => {
+      const own = daily.filter(
+        (item) => item.exceptionType !== 'extra' && sameID(relationID(item.celebration), rule.id),
+      )
+      const cancellation = own.find((item) => item.exceptionType === 'cancellation')
+      const change = own.find((item) => item.exceptionType === 'change' && item.newTime)
+      // A feast without a chosen time applies to every celebration of its community that day.
+      const communityFeast = daily.find(
+        (item) =>
+          item.exceptionType === 'feast' &&
+          !relationID(item.celebration) &&
+          sameID(relationID(item.community), relationID(rule.community)),
+      )
+      const feastSource = own.find((item) => item.feastName?.trim()) ?? communityFeast
+      const main = cancellation ?? change ?? own.find((item) => item.exceptionType === 'feast') ?? communityFeast
+
+      const changed = !cancellation && change?.newTime && change.newTime !== rule.time ? change.newTime : null
+      const shift = changed ? minutes(changed) - minutes(rule.time) : 0
+
+      return {
+        id: String(rule.id),
+        date,
+        time: changed ?? rule.time,
+        endTime: rule.endTime ? fromMinutes(minutes(rule.endTime) + shift) : null,
+        previousTime: changed ? rule.time : null,
+        status: cancellation ? 'cancelled' : changed ? 'changed' : 'regular',
+        feastName: feastSource?.feastName?.trim() || null,
+        title: rule.title,
+        celebrationType: rule.celebrationType || 'other',
+        community: rule.community,
+        celebration: rule,
+        exception: main ?? null,
+        reason: main?.reason?.trim() || null,
+        origin: rule.origin ?? null,
+      }
+    })
+
+  // An extra celebration has no type of its own: it counts as a mass.
+  const extras = matchesType('mass', type)
+    ? daily
+        .filter((exception) => exception.exceptionType === 'extra' && exception.newTime)
+        .map(
+          (exception): DayCelebration => ({
+            id: `extra-${exception.id}`,
+            date,
+            time: exception.newTime!,
+            endTime: null,
+            previousTime: null,
+            status: 'extra',
+            feastName: exception.feastName?.trim() || null,
+            title: exception.title,
+            celebrationType: 'mass',
+            community: exception.community,
+            celebration: null,
+            exception,
+            reason: exception.reason?.trim() || null,
+            origin: exception.origin ?? null,
+          }),
+        )
+    : []
+
+  return [...regular, ...extras].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
+}
+
+/**
+ * The celebrations that take place on a day, in the shape the home and the agenda use
+ * (cancelled ones left out).
+ */
 export const resolveCelebrationsForDate = (
   rules: CelebrationRule[],
   exceptions: CelebrationException[],
   date: string,
-) => {
-  const dailyExceptions = exceptions.filter((exception) => dateOnly(exception.date) === date)
-  const weekday = weekdays[new Date(`${date}T12:00:00.000Z`).getUTCDay()]
-
-  const regular = rules
-    .filter(
-      (rule) =>
-        rule.active !== false && rule.weekday === weekday && withinValidity(rule, date),
-    )
-    .map((rule) => {
-      const exception = dailyExceptions.find(
-        (item) => relationID(item.celebration) === rule.id && item.exceptionType !== 'extra',
-      )
-
-      if (exception?.exceptionType === 'cancellation') return null
-
-      return {
-        id: String(rule.id),
-        title: rule.title,
-        celebrationType: rule.celebrationType,
-        community: rule.community,
-        time: exception?.newTime || rule.time,
-        exception: exception || null,
-        origin: rule.origin ?? null,
-      }
-    })
-    .filter((item) => item !== null)
-
-  const extras = dailyExceptions
-    .filter((exception) => exception.exceptionType === 'extra')
-    .map((exception) => ({
-      id: `exception-${exception.id}`,
-      title: exception.title,
-      celebrationType: 'other' as const,
-      community: exception.community,
-      time: exception.newTime || '00:00',
-      exception,
-      origin: exception.origin ?? null,
+) =>
+  getCelebrationsForDay(date, { rules, exceptions })
+    .filter((item) => item.status !== 'cancelled')
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      celebrationType: item.celebrationType,
+      community: item.community,
+      time: item.time,
+      exception: item.exception,
+      origin: item.origin,
     }))
 
-  return [...regular, ...extras].sort((a, b) => a.time.localeCompare(b.time))
+/** The first day after `date` (up to `horizon` days ahead) with something that takes place. */
+export function nextDayWithCelebrations(
+  date: string,
+  options: { rules: CelebrationRule[]; exceptions: CelebrationException[]; type?: CelebrationType | null },
+  horizon = 14,
+) {
+  for (let offset = 1; offset <= horizon; offset++) {
+    const day = addDays(date, offset)
+    const items = getCelebrationsForDay(day, options).filter((item) => item.status !== 'cancelled')
+    if (items.length) return { date: day, items }
+  }
+  return null
+}
+
+// ── Formatting (pt-BR) ───────────────────────────────────────────────────────
+
+/** "07:30" → "07h30" */
+export const formatTime = (time: string) => time.replace(':', 'h')
+
+/** "15h00 às 17h00", or just "15h00" without an end. */
+export const formatTimeRange = (time: string, endTime?: string | null) =>
+  endTime ? `${formatTime(time)} às ${formatTime(endTime)}` : formatTime(time)
+
+const lower = (value: string) => value.charAt(0).toLowerCase() + value.slice(1)
+
+/** "sexta-feira, 4 de dezembro" */
+export const longDate = (date: string) => `${lower(weekdayNames[weekdayOf(date)])}, ${dayAndMonth(date)}`
+
+/** Short weekday names without "-feira": "domingo", "segunda", … */
+export const weekdayWords = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
+
+/** "toda sexta", "todo sábado", "todo domingo" */
+export const everyWeekday = (index: number) => `${index === 0 || index === 6 ? 'todo' : 'toda'} ${weekdayWords[index]}`
+
+/** "1 missa", "3 missas", "2 horários" */
+export const countLabel = (count: number, type: CelebrationType) => {
+  if (type === 'mass') return count === 1 ? '1 missa' : `${count} missas`
+  return count === 1 ? '1 horário' : `${count} horários`
+}
+
+// ── Week ─────────────────────────────────────────────────────────────────────
+
+export type WeeklySlot = { rule: CelebrationRule; time: string; endTime: string | null }
+
+/**
+ * The regular weekly schedule, community by community: for each weekday (0 = Sunday), the
+ * rules valid on the next date that falls on it, counting from `from`. Exceptions are left out
+ * on purpose: the week shows what holds every week.
+ */
+export function weeklySchedule(
+  rules: CelebrationRule[],
+  { from, type }: { from: string; type?: CelebrationType | null },
+) {
+  const byCommunity = new Map<string, WeeklySlot[][]>()
+  for (let offset = 0; offset < 7; offset++) {
+    const date = addDays(from, offset)
+    const index = weekdayOf(date)
+    for (const rule of rules) {
+      if (rule.weekday !== weekdays[index] || !ruleValidOn(rule, date)) continue
+      if (!matchesType(rule.celebrationType || 'other', type)) continue
+      const key = String(relationID(rule.community))
+      const week = byCommunity.get(key) ?? Array.from({ length: 7 }, () => [] as WeeklySlot[])
+      week[index].push({ rule, time: rule.time, endTime: rule.endTime ?? null })
+      byCommunity.set(key, week)
+    }
+  }
+  for (const week of byCommunity.values()) for (const day of week) day.sort((a, b) => a.time.localeCompare(b.time))
+  return byCommunity
+}
+
+/** "Dom 07h30 e 19h00 · Qui 19h00 · Sex 19h00" (null without any slot). */
+export function weeklySummary(week: WeeklySlot[][] | undefined) {
+  if (!week) return null
+  const parts = week.flatMap((slots, index) => {
+    if (!slots.length) return []
+    const times = slots.map((slot) => formatTimeRange(slot.time, slot.endTime))
+    const joined = times.length > 1 ? `${times.slice(0, -1).join(', ')} e ${times.at(-1)}` : times[0]
+    return [`${weekdayShort[index]} ${joined}`]
+  })
+  return parts.length ? parts.join(' · ') : null
+}
+
+// ── Day of the week for old links ────────────────────────────────────────────
+
+/** The first date from `from` (inclusive) that falls on `weekday` ("sunday"…). */
+export const nextDateOnWeekday = (from: string, weekday: string) => {
+  const index = weekdays.indexOf(weekday as (typeof weekdays)[number])
+  if (index < 0) return null
+  return addDays(from, (index - weekdayOf(from) + 7) % 7)
 }
