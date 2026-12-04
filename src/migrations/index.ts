@@ -9,6 +9,7 @@ import * as migration_20261204_045351_schedule_feast_end_time from './20261204_0
 import * as migration_20261204_051332_sacrament_guides_faq from './20261204_051332_sacrament_guides_faq';
 import * as migration_20261204_051500_sacramentos_pastorais_conteudo from './20261204_051500_sacramentos_pastorais_conteudo';
 import * as migration_20261204_112434_celebrations_month_week from './20261204_112434_celebrations_month_week';
+import * as migration_20261204_135719_article_tags_attachment_reports from './20261204_135719_article_tags_attachment_reports';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261204_112434_celebrations_month_week.up,
     down: migration_20261204_112434_celebrations_month_week.down,
-    name: '20261204_112434_celebrations_month_week'
+    name: '20261204_112434_celebrations_month_week',
+  },
+  {
+    up: migration_20261204_135719_article_tags_attachment_reports.up,
+    down: migration_20261204_135719_article_tags_attachment_reports.down,
+    name: '20261204_135719_article_tags_attachment_reports'
   },
 ];

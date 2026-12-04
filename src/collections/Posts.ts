@@ -1,5 +1,5 @@
 import { slugField } from 'payload'
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, UploadFieldSingleValidation } from 'payload'
 
 import {
   canEditContent,
@@ -12,6 +12,16 @@ import {
 import { editorialFields } from '@/fields/editorial'
 import { validateWebAddress } from '@/fields/links'
 import { previewURL } from '@/lib/preview'
+
+type AttachmentData = { title?: string | null; externalUrl?: string | null }
+
+/** A support material with a name needs something to open: a PDF or an address. */
+const validateAttachmentSource: UploadFieldSingleValidation = (value, { siblingData }) => {
+  const attachment = siblingData as AttachmentData | undefined
+  if (!attachment?.title?.trim()) return true
+  if (value || attachment.externalUrl?.trim()) return true
+  return 'Envie o PDF ou informe o endereço do material.'
+}
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -182,6 +192,61 @@ export const Posts: CollectionConfig = {
           hasMany: true,
         },
         {
+          name: 'attachment',
+          label: 'Material de apoio (opcional)',
+          type: 'group',
+          admin: {
+            description:
+              'Um PDF ou link que o leitor pode abrir, como um roteiro ou folheto. Aparece como um cartão depois do segundo parágrafo.',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'title',
+                  label: 'Nome do material',
+                  type: 'text',
+                  admin: { width: '50%', placeholder: 'Ex.: Roteiro de celebração do presépio' },
+                },
+                {
+                  name: 'description',
+                  label: 'Origem ou descrição',
+                  type: 'text',
+                  admin: {
+                    width: '50%',
+                    placeholder: 'Ex.: CNBB · Campanha para a Evangelização 2025',
+                  },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'file',
+                  label: 'Arquivo PDF',
+                  type: 'upload',
+                  relationTo: 'documents',
+                  validate: validateAttachmentSource,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'externalUrl',
+                  label: 'Ou o endereço do material',
+                  type: 'text',
+                  validate: validateWebAddress,
+                  admin: {
+                    width: '50%',
+                    placeholder: 'https://',
+                    description: 'Use quando o PDF está em outro site.',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
           name: 'relatedPosts',
           label: 'Leia também',
           type: 'relationship',
@@ -213,6 +278,17 @@ export const Posts: CollectionConfig = {
         { label: 'Memória da comunidade', value: 'community-memory' },
       ],
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'tags',
+      label: 'Assuntos',
+      type: 'relationship',
+      relationTo: 'tags',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Palavras-chave que aparecem no fim do texto, como Advento ou Natal.',
+      },
     },
     ...editorialFields(),
   ],
