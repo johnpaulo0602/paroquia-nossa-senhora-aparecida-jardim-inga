@@ -7,6 +7,7 @@ import type { Media } from '@/payload-types'
 import { type ArtSlide, type HeroSlide, type PhotoSlide, slideLabel } from '@/lib/hero-slides'
 
 import { Icon } from '@/components/site/Icon'
+import { Tooltip } from '@/components/ui/Tooltip'
 import { MediaImage, normalizeMediaSrc } from '@/components/site/MediaImage'
 import { SmartLink } from '@/components/site/SmartLink'
 
@@ -224,22 +225,26 @@ export function HeroCarousel({
             ))}
           </div>
           <div className={styles.arrows}>
-            <button
-              aria-label="Destaque anterior"
-              className="button-secondary"
-              onClick={() => selectSlide(activeIndex - 1)}
-              type="button"
-            >
-              <Icon name="arrowLeft" />
-            </button>
-            <button
-              aria-label="Próximo destaque"
-              className="button-secondary"
-              onClick={() => selectSlide(activeIndex + 1)}
-              type="button"
-            >
-              <Icon name="arrow" />
-            </button>
+            <Tooltip label="Destaque anterior">
+              <button
+                aria-label="Destaque anterior"
+                className="button-secondary"
+                onClick={() => selectSlide(activeIndex - 1)}
+                type="button"
+              >
+                <Icon name="arrowLeft" />
+              </button>
+            </Tooltip>
+            <Tooltip label="Próximo destaque">
+              <button
+                aria-label="Próximo destaque"
+                className="button-secondary"
+                onClick={() => selectSlide(activeIndex + 1)}
+                type="button"
+              >
+                <Icon name="arrow" />
+              </button>
+            </Tooltip>
           </div>
         </div>
       )}

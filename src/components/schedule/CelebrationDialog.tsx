@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 
 import { Icon } from '@/components/site/Icon'
+import { Tooltip } from '@/components/ui/Tooltip'
 
 import styles from './schedule.module.css'
 
@@ -86,9 +87,11 @@ export function CelebrationDialog({
     >
       <div className={styles.dialogPanel}>
         <span aria-hidden="true" className={styles.dialogHandle} />
-        <button aria-label="Fechar" className={styles.dialogClose} onClick={() => ref.current?.close()} type="button">
-          <Icon name="close" />
-        </button>
+        <Tooltip className={styles.dialogCloseWrap} label="Fechar">
+          <button aria-label="Fechar" className={styles.dialogClose} onClick={() => ref.current?.close()} type="button">
+            <Icon name="close" />
+          </button>
+        </Tooltip>
         {children}
       </div>
     </dialog>
