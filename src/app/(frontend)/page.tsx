@@ -1,4 +1,6 @@
 import { HomeSections } from '@/components/home/HomeSections'
+import { addDays, parishDateKey } from '@/lib/agenda'
+import { findEventOccurrences, firstOfEach } from '@/lib/event-occurrences'
 import { getNextCelebration } from '@/lib/next-celebration'
 import { type HeroSlide, highlightsToSlides } from '@/lib/hero-slides'
 import { activeDuring, getCMS } from '@/lib/payload'
@@ -35,17 +37,15 @@ export default async function Home() {
         overrideAccess: false,
         sort: '-publishedAt',
       }),
-      payload.find({
-        collection: 'events',
+      // The next three events; a recurring one shows once, on its next date.
+      findEventOccurrences(payload, {
+        filters: [{ archived: { not_equals: true } }],
+        from: parishDateKey(now),
+        to: addDays(parishDateKey(now), 365),
         depth: 2,
-        draft: false,
-        limit: 3,
-        overrideAccess: false,
-        sort: 'startsAt',
-        where: {
-          and: [{ startsAt: { greater_than_equal: nowISO } }, { archived: { not_equals: true } }],
-        },
-      }),
+      }).then((occurrences) => ({
+        docs: firstOfEach(occurrences.filter((event) => event.startsAt >= nowISO)).slice(0, 3),
+      })),
       payload.find({
         collection: 'communities',
         depth: 2,

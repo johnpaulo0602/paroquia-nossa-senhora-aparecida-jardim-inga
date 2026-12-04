@@ -30,6 +30,7 @@ import { AGENDA_PAGE_SIZE, loadAgenda, type AgendaData } from '@/lib/agenda-data
 import { getCMS } from '@/lib/payload'
 
 import styles from '@/components/events/agenda.module.css'
+import { occurrenceKey } from '@/lib/event-occurrences'
 
 export const dynamic = 'force-dynamic'
 
@@ -190,7 +191,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
               ) : data.selectedDayEvents.length > 0 ? (
                 <div className={styles.dayPanelEvents}>
                   {data.selectedDayEvents.map((event) => (
-                    <EventRow compact day={data.selectedDay ?? undefined} event={event} key={event.id} />
+                    <EventRow compact day={data.selectedDay ?? undefined} event={event} key={occurrenceKey(event)} />
                   ))}
                 </div>
               ) : (

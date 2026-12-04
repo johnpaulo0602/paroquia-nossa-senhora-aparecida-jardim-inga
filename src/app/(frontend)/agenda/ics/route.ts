@@ -1,7 +1,8 @@
 import { toCalendarEvent } from '@/components/events/content'
-import { addDays, parishDateKey, parishDayStart, parseAgendaQuery } from '@/lib/agenda'
+import { addDays, parishDateKey, parseAgendaQuery } from '@/lib/agenda'
 import { agendaEventFilters } from '@/lib/agenda-data'
 import { generateCalendarFeedICS } from '@/lib/calendar'
+import { seriesOverlapping } from '@/lib/event-occurrences'
 import { getCMS } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
@@ -11,7 +12,8 @@ const FEED_DAYS = 183
 
 /**
  * Subscribable agenda (/agenda/ics): published, visible events of the next six months.
- * Takes the page's `comunidade` and `tipo` filters. Recurring Masses are not included yet.
+ * Takes the page's `comunidade` and `tipo` filters. A recurring event goes in once, as a
+ * repeating entry (RRULE). Recurring Masses are not included yet.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -24,8 +26,7 @@ export async function GET(request: Request) {
     where: {
       and: [
         ...agendaEventFilters(state),
-        { endsAt: { greater_than: parishDayStart(today).toISOString() } },
-        { startsAt: { less_than: parishDayStart(addDays(today, FEED_DAYS)).toISOString() } },
+        ...seriesOverlapping(today, addDays(today, FEED_DAYS - 1)),
       ],
     },
     sort: 'startsAt',

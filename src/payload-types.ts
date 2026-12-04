@@ -260,7 +260,6 @@ export interface Media {
    * Gerada automaticamente no upload; usada enquanto a imagem carrega.
    */
   blurData?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -704,23 +703,32 @@ export interface Highlight {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Festas, encontros, retiros e reuniões. Aparecem na página Agenda.
+ * Festas, encontros, retiros e reuniões. Aparecem na página Agenda. Para algo que se repete (reunião toda semana, missa mensal de um grupo), cadastre uma vez só e escolha a repetição em "Data e horário".
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: number;
-  title?: string | null;
+  title: string;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
   /**
-   * Uma ou duas frases. Aparece nos cartões da Agenda.
+   * Uma ou duas frases. Aparece nos cartões da Agenda e da página inicial.
    */
   summary?: string | null;
+  /**
+   * Etiqueta e filtro da Agenda. Deixe em branco se nenhum se encaixa.
+   */
+  category?: ('celebration' | 'formation' | 'pastoral' | 'community') | null;
+  /**
+   * A pastoral ou o movimento responsável, se houver. O evento aparece na página dele.
+   */
+  pastoral?: (number | null) | Pastoral;
+  cover?: (number | null) | Media;
   body?: {
     root: {
       type: string;
@@ -736,15 +744,237 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
-  startsAt: string;
-  endsAt: string;
-  community?: (number | null) | Community;
   /**
-   * Aparece como etiqueta na Agenda e serve de filtro. Deixe em branco se nenhum se encaixa.
+   * Se repete, o primeiro dia.
    */
-  category?: ('celebration' | 'formation' | 'pastoral' | 'community') | null;
+  startDate: string;
+  startTime:
+    | '00:00'
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45';
+  endTime:
+    | '00:00'
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45';
+  multiDay?: boolean | null;
+  /**
+   * "Termina às" passa a valer para este dia.
+   */
+  endDate?: string | null;
+  repeat?: ('none' | 'weekly' | 'biweekly' | 'monthly' | 'daily') | null;
+  /**
+   * Deixe em branco para usar o dia da semana do primeiro dia. Marque mais de um para, por exemplo, terças e quintas.
+   */
+  weekdays?: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday')[] | null;
+  /**
+   * Conta a partir do primeiro dia. Confira no resumo abaixo.
+   */
+  monthlyMode?: ('weekdayOfMonth' | 'lastWeekdayOfMonth' | 'dayOfMonth') | null;
+  /**
+   * Deixe em branco se não tem data para acabar.
+   */
+  repeatUntil?: string | null;
+  /**
+   * Feriado, férias, Semana Santa… Esses dias somem da Agenda.
+   */
+  skipDates?:
+    | {
+        date: string;
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  community?: (number | null) | Community;
   locationText?: string | null;
-  cover?: (number | null) | Media;
+  /**
+   * Quem pode vir, o que levar, se tem custo. Se ficar em branco, o site indica a secretaria.
+   */
   participationInfo?: {
     root: {
       type: string;
@@ -761,6 +991,10 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   registrationUrl?: string | null;
+  scheduleSummary?: string | null;
+  startsAt: string;
+  endsAt: string;
+  seriesEndsAt?: string | null;
   /**
    * Marque para tirar o evento do site sem apagar.
    */
@@ -1717,15 +1951,34 @@ export interface EventsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   summary?: T;
-  body?: T;
-  startsAt?: T;
-  endsAt?: T;
-  community?: T;
   category?: T;
-  locationText?: T;
+  pastoral?: T;
   cover?: T;
+  body?: T;
+  startDate?: T;
+  startTime?: T;
+  endTime?: T;
+  multiDay?: T;
+  endDate?: T;
+  repeat?: T;
+  weekdays?: T;
+  monthlyMode?: T;
+  repeatUntil?: T;
+  skipDates?:
+    | T
+    | {
+        date?: T;
+        reason?: T;
+        id?: T;
+      };
+  community?: T;
+  locationText?: T;
   participationInfo?: T;
   registrationUrl?: T;
+  scheduleSummary?: T;
+  startsAt?: T;
+  endsAt?: T;
+  seriesEndsAt?: T;
   archived?: T;
   origin?: T;
   verification?: T;
@@ -1988,7 +2241,6 @@ export interface MediaSelect<T extends boolean = true> {
   source?: T;
   internalNotes?: T;
   blurData?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -1,4 +1,6 @@
+import { parishDateKey } from '@/lib/agenda'
 import { formatParishDate, getParishDateParts, parishTimeZone } from '@/lib/dates'
+import { icsLocal, icsRecurrence, normalizeSchedule, seriesBounds } from '@/lib/recurrence'
 import type { Event } from '@/payload-types'
 
 export const communityForEvent = (event: Event) =>
@@ -51,7 +53,24 @@ export const fullEventDate = (value: string) =>
     year: 'numeric',
   })
 
-/** The fields an .ics entry needs, shared by the event download and the agenda feed. */
+/** RRULE data for a recurring event (from its stored rule, not from one of its dates). */
+const calendarRecurrence = (event: Event) => {
+  const recurrence = icsRecurrence(event)
+  const rule = normalizeSchedule(event)
+  const bounds = seriesBounds(event)
+  if (!recurrence || !rule || !bounds) return null
+  return {
+    localStart: icsLocal(parishDateKey(bounds.startsAt), rule.startTime),
+    localEnd: icsLocal(parishDateKey(bounds.endsAt), rule.endTime),
+    rrule: recurrence.rrule,
+    exdates: recurrence.exdates,
+  }
+}
+
+/**
+ * The fields an .ics entry needs, shared by the event download and the agenda feed. A
+ * recurring event becomes one repeating entry, so calendar apps show the whole series.
+ */
 export const toCalendarEvent = (event: Event, origin: string) => ({
   id: event.id,
   slug: event.slug,
@@ -61,4 +80,5 @@ export const toCalendarEvent = (event: Event, origin: string) => ({
   location: eventLocation(event),
   description: event.summary || '',
   url: `${origin}/eventos/${encodeURIComponent(event.slug)}`,
+  recurrence: calendarRecurrence(event),
 })

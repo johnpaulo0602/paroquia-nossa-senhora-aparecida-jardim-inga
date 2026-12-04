@@ -6,8 +6,21 @@ import { cache } from 'react'
 import { communityForEvent, eventLocation, fullEventDate } from '@/components/events/content'
 import { MediaImage } from '@/components/site/MediaImage'
 import { RichText } from '@/components/site/RichText'
+import { isDateKey } from '@/lib/agenda'
 import { formatParishTime } from '@/lib/dates'
+import { isRecurring } from '@/lib/event-occurrences'
 import { getCMS } from '@/lib/payload'
+import {
+  normalizeSchedule,
+  occurrenceDates,
+  occurrenceTimes,
+  occurrencesBetween,
+  repeatLabel,
+  scheduleSummary,
+  shortDateLabel,
+  upcomingOccurrences,
+  type OccurrenceTimes,
+} from '@/lib/recurrence'
 import type { Event } from '@/payload-types'
 
 import styles from '@/components/events/events.module.css'
@@ -16,7 +29,40 @@ import { OriginBadge } from '@/components/site/OriginBadge'
 
 export const dynamic = 'force-dynamic'
 
-type PageProps = { params: Promise<{ slug: string }> }
+type PageProps = {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{ data?: string | string[] }>
+}
+
+const UPCOMING_COUNT = 6
+
+/** The last date of a series that has ended (or the first, if it never happened). */
+const lastOccurrence = (event: Event) => {
+  const rule = normalizeSchedule(event)
+  if (!rule) return null
+  const until = rule.repeatUntil ?? rule.startDate
+  const last = occurrenceDates(event, rule.startDate, until).at(-1)
+  return last ? occurrenceTimes(event, last) : null
+}
+
+/**
+ * Which date the page shows: the one in `?data=` when the series has it, otherwise the next
+ * one. A one-time event is always its own date.
+ */
+function pickOccurrence(event: Event, requested: string | null, now: Date) {
+  if (!isRecurring(event)) {
+    const single: OccurrenceTimes = { date: '', startsAt: event.startsAt, endsAt: event.endsAt }
+    return { occurrence: single, upcoming: [] as OccurrenceTimes[], missing: false }
+  }
+  const upcoming = upcomingOccurrences(event, now, UPCOMING_COUNT + 1)
+  const chosen = requested ? occurrencesBetween(event, requested, requested).find((item) => item.date === requested) : undefined
+  const occurrence = chosen ?? upcoming[0] ?? lastOccurrence(event) ?? { date: '', startsAt: event.startsAt, endsAt: event.endsAt }
+  return {
+    occurrence,
+    upcoming: upcoming.filter((item) => item.date !== occurrence.date).slice(0, UPCOMING_COUNT),
+    missing: Boolean(requested) && !chosen,
+  }
+}
 
 const getEvent = cache(async (slug: string): Promise<Event | null> => {
   const payload = await getCMS()
@@ -34,20 +80,35 @@ const getEvent = cache(async (slug: string): Promise<Event | null> => {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const event = await getEvent((await params).slug)
   if (!event) return { title: 'Evento não encontrado' }
+  const when = isRecurring(event) ? scheduleSummary(event) : `em ${fullEventDate(event.startsAt)}`
   return {
     title: event.title || 'Evento paroquial',
-    description: event.summary || `Detalhes do evento em ${fullEventDate(event.startsAt)}.`,
+    description: event.summary || `Detalhes do evento ${when}.`,
   }
 }
 
-export default async function EventPage({ params }: PageProps) {
+export default async function EventPage({ params, searchParams }: PageProps) {
   const event = await getEvent((await params).slug)
   if (!event) notFound()
 
+  const requested = (await searchParams).data
+  const requestedDate = typeof requested === 'string' && isDateKey(requested) ? requested : null
+  const now = new Date()
+  const recurring = isRecurring(event)
+  const { occurrence, upcoming, missing } = pickOccurrence(event, requestedDate, now)
+  const repeat = repeatLabel(event)
+  const repeatUntil = normalizeSchedule(event)?.repeatUntil
+
   const title = event.title || 'Evento paroquial'
   const community = communityForEvent(event)
+  const pastoral = event.pastoral && typeof event.pastoral === 'object' ? event.pastoral : null
   const cover = event.cover && typeof event.cover === 'object' ? event.cover : null
-  const ended = new Date(event.endsAt) < new Date()
+  const ended = recurring
+    ? upcoming.length === 0 && new Date(occurrence.endsAt) < now
+    : new Date(event.endsAt) < now
+  const startDay = fullEventDate(occurrence.startsAt)
+  const endDay = fullEventDate(occurrence.endsAt)
+  const eventPath = `/eventos/${encodeURIComponent(event.slug)}`
   let registrationUrl: string | null = null
   if (event.registrationUrl) {
     try {
@@ -69,7 +130,17 @@ export default async function EventPage({ params }: PageProps) {
           {event.summary && <p>{event.summary}</p>}
         </header>
 
-        {ended && <p className="notice">Este evento já aconteceu. As informações permanecem disponíveis no arquivo.</p>}
+        {missing && requestedDate && (
+          <p className="notice">
+            Este evento não acontece em {shortDateLabel(requestedDate)}. Abaixo, {ended ? 'a última data' : 'a próxima data'}.
+          </p>
+        )}
+        {ended &&
+          (recurring ? (
+            <p className="notice">Este evento não tem mais datas previstas. As informações permanecem disponíveis no arquivo.</p>
+          ) : (
+            <p className="notice">Este evento já aconteceu. As informações permanecem disponíveis no arquivo.</p>
+          ))}
 
         {cover && (
           <figure className={styles.detailCover}>
@@ -81,13 +152,49 @@ export default async function EventPage({ params }: PageProps) {
         <div className={styles.detailGrid}>
           <aside className={styles.facts} aria-label="Informações do evento">
             <dl>
-              <div><dt>Data</dt><dd>{fullEventDate(event.startsAt)}</dd></div>
-              <div><dt>Horário</dt><dd>{formatParishTime(event.startsAt)} às {formatParishTime(event.endsAt)}</dd></div>
+              {repeat && (
+                <div>
+                  <dt>Quando</dt>
+                  <dd>
+                    {repeat}
+                    {repeatUntil ? `, até ${shortDateLabel(repeatUntil)}` : ''}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>{!recurring || (requestedDate && !missing) ? 'Data' : ended ? 'Última data' : 'Próxima data'}</dt>
+                <dd>{startDay === endDay ? startDay : `De ${startDay} a ${endDay}`}</dd>
+              </div>
+              <div><dt>Horário</dt><dd>{formatParishTime(occurrence.startsAt)} às {formatParishTime(occurrence.endsAt)}</dd></div>
               {community && <div><dt>Comunidade</dt><dd>{community.name}</dd></div>}
               <div><dt>Local</dt><dd>{eventLocation(event)}</dd></div>
+              {pastoral && (
+                <div>
+                  <dt>Quem organiza</dt>
+                  <dd><Link href={`/pastorais/${encodeURIComponent(pastoral.slug)}`}>{pastoral.title}</Link></dd>
+                </div>
+              )}
+              {upcoming.length > 0 && (
+                <div>
+                  <dt>{requestedDate && !missing ? 'Outras datas' : 'Datas seguintes'}</dt>
+                  <dd>
+                    <ul className={styles.upcomingDates}>
+                      {upcoming.map((item) => (
+                        <li key={item.date}>
+                          <Link href={`${eventPath}?data=${item.date}`}>
+                            <time dateTime={item.startsAt}>{fullEventDate(item.startsAt)}</time>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
             </dl>
             <div className={styles.eventActions}>
-              <a className="button" href={`/eventos/${encodeURIComponent(event.slug)}/ics`}>Adicionar ao calendário</a>
+              <a className="button" href={`${eventPath}/ics`}>
+                {recurring ? 'Adicionar todas as datas ao calendário' : 'Adicionar ao calendário'}
+              </a>
               {registrationUrl && <a className="button button-secondary" href={registrationUrl} target="_blank" rel="noopener noreferrer">Acessar inscrição <Icon name="external" /></a>}
             </div>
             <p className={styles.factsHelp}>O arquivo usa o horário de Brasília e pode ser aberto em aplicativos de calendário compatíveis.</p>

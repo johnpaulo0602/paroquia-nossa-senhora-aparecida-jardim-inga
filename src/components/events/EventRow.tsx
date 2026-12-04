@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Icon } from '@/components/site/Icon'
 import { parishDateKey, shortDate, parishHour, untilLabel } from '@/lib/agenda'
 import { eventCategory } from '@/lib/event-categories'
+import { eventHref } from '@/lib/event-occurrences'
 import type { Event } from '@/payload-types'
 
 import styles from './agenda.module.css'
@@ -11,7 +12,8 @@ import { eventLocation } from './content'
 /** One event in the agenda: time, title, place, type label and "Salvar" (.ics). */
 export function EventRow({ event, day, compact = false }: { event: Event; day?: string; compact?: boolean }) {
   const title = event.title || 'Evento paroquial'
-  const href = `/eventos/${encodeURIComponent(event.slug)}`
+  const href = eventHref(event)
+  const icsHref = `/eventos/${encodeURIComponent(event.slug)}/ics`
   const category = eventCategory(event.category)
   const startedEarlier = day ? parishDateKey(event.startsAt) < day : false
   const until = untilLabel(event)
@@ -46,7 +48,7 @@ export function EventRow({ event, day, compact = false }: { event: Event; day?: 
         </p>
       </div>
       {!compact && (
-        <a className={styles.saveButton} href={`${href}/ics`} aria-label={`Salvar ${title} no meu calendário`}>
+        <a className={styles.saveButton} href={icsHref} aria-label={`Salvar ${title} no meu calendário`}>
           <Icon name="calendar-plus" />
           Salvar
         </a>

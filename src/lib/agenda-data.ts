@@ -1,6 +1,6 @@
 import type { Payload, Where } from 'payload'
 
-import type { Community, Event, Notice } from '@/payload-types'
+import type { Community, Notice } from '@/payload-types'
 
 import {
   addDays,
@@ -17,6 +17,7 @@ import {
 } from './agenda'
 import { loadCelebrationRules, resolveCelebrationsForDates, summarizeMasses } from './celebrations'
 import type { EventCategory } from './event-categories'
+import { findEventOccurrences, type EventOccurrence } from './event-occurrences'
 import { activeDuring } from './payload'
 
 /** Page size of the list; "Mostrar mais" grows it by this many. */
@@ -35,13 +36,12 @@ export const agendaEventFilters = ({
   ...(category ? [{ category: { equals: category } }] : []),
 ]
 
-/** Events that overlap [from, to] (parish days, inclusive). */
-const overlapping = (from: string, to: string): Where[] => [
-  { startsAt: { less_than: parishDayStart(addDays(to, 1)).toISOString() } },
-  { endsAt: { greater_than: parishDayStart(from).toISOString() } },
-]
+/** How far ahead the list reaches ("Mostrar mais" pages through these dates). */
+const LIST_HORIZON_DAYS = 365
+/** How far back "Eventos anteriores" reaches. */
+const PAST_HORIZON_DAYS = 730
 
-export type AgendaDay = { date: string; events: Event[]; masses: string | null }
+export type AgendaDay = { date: string; events: EventOccurrence[]; masses: string | null }
 
 export type AgendaData = Awaited<ReturnType<typeof loadAgenda>>
 
@@ -62,38 +62,30 @@ export async function loadAgenda(payload: Payload, state: AgendaState, now = new
   const listFrom = state.day && state.day < today ? state.day : today
   const visibleLimit = AGENDA_PAGE_SIZE * state.page
 
-  const listQuery = (): Promise<{ docs: Event[]; totalDocs: number }> => {
+  // Recurring events become one entry per date, so the list pages through dates, not documents.
+  const listQuery = async (): Promise<{ docs: EventOccurrence[]; totalDocs: number }> => {
     if (state.past) {
-      return payload.find({
-        collection: 'events',
-        where: { and: [...filters, { startsAt: { less_than: parishDayStart(today).toISOString() } }] },
-        sort: '-startsAt',
-        limit: visibleLimit,
-        depth: 1,
-        draft: false,
-        overrideAccess: false,
-      })
+      const todayStart = parishDayStart(today).getTime()
+      const past = (
+        await findEventOccurrences(payload, {
+          filters,
+          from: addDays(today, -PAST_HORIZON_DAYS),
+          to: today,
+          order: 'desc',
+        })
+      ).filter((event) => new Date(event.startsAt).getTime() < todayStart)
+      return { docs: past.slice(0, visibleLimit), totalDocs: past.length }
     }
     if (state.month) {
-      return payload.find({
-        collection: 'events',
-        where: { and: [...filters, ...overlapping(monthStart(state.month), monthEnd(state.month))] },
-        sort: 'startsAt',
-        limit: 500,
-        depth: 1,
-        draft: false,
-        overrideAccess: false,
-      })
+      const docs = await findEventOccurrences(payload, { filters, from: monthStart(state.month), to: monthEnd(state.month) })
+      return { docs, totalDocs: docs.length }
     }
-    return payload.find({
-      collection: 'events',
-      where: { and: [...filters, { endsAt: { greater_than: parishDayStart(listFrom).toISOString() } }] },
-      sort: 'startsAt',
-      limit: visibleLimit,
-      depth: 1,
-      draft: false,
-      overrideAccess: false,
+    const upcoming = await findEventOccurrences(payload, {
+      filters,
+      from: listFrom,
+      to: addDays(listFrom, LIST_HORIZON_DAYS),
     })
+    return { docs: upcoming.slice(0, visibleLimit), totalDocs: upcoming.length }
   }
 
   const [communities, notices, gridEvents, list] = await Promise.all([
@@ -116,15 +108,9 @@ export async function loadAgenda(payload: Payload, state: AgendaState, now = new
       overrideAccess: false,
     }),
     // Everything on the visible month grid: dots, the calendar cells and the month count.
-    payload.find({
-      collection: 'events',
-      where: { and: [...filters, ...overlapping(gridFrom, gridTo)] },
-      sort: 'startsAt',
-      limit: 1000,
-      depth: calendar ? 1 : 0,
-      draft: false,
-      overrideAccess: false,
-    }) as Promise<{ docs: Event[] }>,
+    findEventOccurrences(payload, { filters, from: gridFrom, to: gridTo, depth: calendar ? 1 : 0 }).then(
+      (docs) => ({ docs }),
+    ),
     calendar ? Promise.resolve(null) : listQuery(),
   ])
 
@@ -183,17 +169,13 @@ export async function loadAgenda(payload: Payload, state: AgendaState, now = new
 
   const empty = calendar ? monthEvents.length === 0 : listEvents.length === 0
   const nextEvent = empty
-    ? (
-        await payload.find({
-          collection: 'events',
-          where: { and: [{ archived: { not_equals: true } }, { startsAt: { greater_than_equal: now.toISOString() } }] },
-          sort: 'startsAt',
-          limit: 1,
-          depth: 1,
-          draft: false,
-          overrideAccess: false,
+    ? ((
+        await findEventOccurrences(payload, {
+          filters: [{ archived: { not_equals: true } }],
+          from: today,
+          to: addDays(today, LIST_HORIZON_DAYS),
         })
-      ).docs[0] ?? null
+      ).find((event) => new Date(event.startsAt).getTime() >= now.getTime()) ?? null)
     : null
 
   const selectedCommunity: Pick<Community, 'name' | 'slug' | 'type'> | null = state.community
