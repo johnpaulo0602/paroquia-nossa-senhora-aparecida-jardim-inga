@@ -14,7 +14,7 @@ const slotLines = (communities: Community[], week: Map<string, WeeklySlot[][]>):
     (week.get(String(community.id)) ?? []).flatMap((slots, index) =>
       slots.map((slot) => ({
         key: `${slot.rule.id}`,
-        text: `${weekdayNames[index]}, ${formatTimeRange(slot.time, slot.endTime)} · ${community.name}`,
+        text: `${weekdayNames[index]}${slot.tag ? ` (${slot.tag})` : ''}, ${formatTimeRange(slot.time, slot.endTime)} · ${community.name}`,
       })),
     ),
   )

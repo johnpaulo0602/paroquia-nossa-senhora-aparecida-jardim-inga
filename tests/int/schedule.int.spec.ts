@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { parishDateKey } from '@/lib/agenda'
 import {
+  everyRule,
   getCelebrationsForDay,
+  monthWeekTag,
   longDate,
   nextDayWithCelebrations,
   resolveCelebrationsForDate,
@@ -154,5 +156,39 @@ describe('semana por comunidade', () => {
   it('usa a validade do próximo dia de cada semana', () => {
     // From the 30th, the next Sunday is 2027-01-03: rule 2 (valid until 2026-12-31) is gone.
     expect(weeklySummary(weeklySchedule(rules, { from: '2026-12-30', type: 'mass' }).get('11'))).toBe('Ter 19h00')
+  })
+})
+
+describe('missa mensal (uma semana do mês)', () => {
+  const firstSaturday: CelebrationRule = {
+    id: 30,
+    title: 'Santa Missa',
+    celebrationType: 'mass',
+    community: matriz,
+    weekday: 'saturday',
+    monthWeek: 'first',
+    time: '07:00',
+  }
+
+  it('só acontece no primeiro sábado do mês', () => {
+    // December 2026: Saturdays are 5, 12, 19 and 26; January 2027 starts on a Friday (Saturday 2).
+    expect(getCelebrationsForDay('2026-12-05', { rules: [firstSaturday], exceptions: [] })).toHaveLength(1)
+    expect(getCelebrationsForDay('2026-12-12', { rules: [firstSaturday], exceptions: [] })).toHaveLength(0)
+    expect(getCelebrationsForDay('2027-01-02', { rules: [firstSaturday], exceptions: [] })).toHaveLength(1)
+  })
+
+  it('a última semana pega o último sábado, mesmo quando o mês tem cinco', () => {
+    const last = { ...firstSaturday, monthWeek: 'last' }
+    expect(getCelebrationsForDay('2026-12-26', { rules: [last], exceptions: [] })).toHaveLength(1)
+    expect(getCelebrationsForDay('2026-12-19', { rules: [last], exceptions: [] })).toHaveLength(0)
+  })
+
+  it('aparece na semana com a marca do mês e diz a frequência por extenso', () => {
+    const week = weeklySchedule([...rules, firstSaturday], { from: '2026-12-07', type: 'mass' })
+    expect(weeklySummary(week.get('10'))).toBe('Dom 07h30 e 19h00 · Sex 19h00 · Sáb 07h00 (1º do mês)')
+    expect(everyRule(firstSaturday)).toBe('todo primeiro sábado do mês')
+    expect(everyRule({ weekday: 'friday', monthWeek: 'last' })).toBe('toda última sexta do mês')
+    expect(monthWeekTag({ weekday: 'friday', monthWeek: 'first' })).toBe('1ª do mês')
+    expect(everyRule({ weekday: 'friday', monthWeek: 'every' })).toBe('toda sexta')
   })
 })

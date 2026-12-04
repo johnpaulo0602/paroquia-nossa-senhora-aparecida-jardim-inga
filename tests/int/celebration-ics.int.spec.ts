@@ -92,3 +92,17 @@ describe('horário da secretaria', () => {
     expect(secretariatHoursSummary([])).toBeNull()
   })
 })
+
+describe('.ics de uma missa mensal', () => {
+  it('repete todo primeiro sábado do mês a partir da próxima data', () => {
+    const ics = unfold(
+      recurringICS(
+        { ...rule, id: 30, weekday: 'saturday', monthWeek: 'first', time: '07:00' },
+        { ...details, today: '2026-12-06', exceptions: [] },
+        now,
+      )!,
+    )
+    expect(ics).toContain('RRULE:FREQ=MONTHLY;BYDAY=1SA')
+    expect(ics).toContain('DTSTART;TZID=America/Sao_Paulo:20270102T070000')
+  })
+})

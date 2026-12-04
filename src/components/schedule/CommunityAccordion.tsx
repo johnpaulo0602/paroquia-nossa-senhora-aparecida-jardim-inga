@@ -57,7 +57,7 @@ export function CommunityAccordion({
                               {slots.map((slot) => (
                                 <Link
                                   aria-haspopup="dialog"
-                                  aria-label={`${slot.rule.title}, ${weekdayNames[index].toLowerCase()} às ${formatTimeRange(slot.time, slot.endTime)}, ${community.name}. Ver detalhes`}
+                                  aria-label={`${slot.rule.title}, ${weekdayNames[index].toLowerCase()}${slot.tag ? ` (${slot.tag})` : ''} às ${formatTimeRange(slot.time, slot.endTime)}, ${community.name}. Ver detalhes`}
                                   className={styles.pill}
                                   data-opener={`${slot.rule.id}-capela`}
                                   data-sunday={index === 0 || undefined}
@@ -66,6 +66,7 @@ export function CommunityAccordion({
                                   scroll={false}
                                 >
                                   {formatTimeRange(slot.time, slot.endTime).replace(' às ', '–')}
+                                  {slot.tag && <span className={styles.pillTag}>{slot.tag}</span>}
                                 </Link>
                               ))}
                             </span>
