@@ -32,7 +32,16 @@ export function formatCNPJ(value: string): string {
   return `${cnpj.slice(0, 2)}.${cnpj.slice(2, 5)}.${cnpj.slice(5, 8)}/${cnpj.slice(8, 12)}-${cnpj.slice(12)}`
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** One @, no spaces, and a dot inside the domain. Split-based to avoid regex backtracking. */
+const isEmail = (value: string): boolean => {
+  if (/\s/.test(value)) return false
+  const parts = value.split('@')
+  if (parts.length !== 2 || !parts[0]) return false
+  const domain = parts[1]
+  const dot = domain.lastIndexOf('.')
+  return dot > 0 && dot < domain.length - 1
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Error message in Portuguese, or null when the key fits its type. */
@@ -42,7 +51,7 @@ export function pixKeyError(key: string, keyType: PixKeyType | null | undefined)
     case 'cnpj':
       return isValidCNPJ(value) ? null : 'CNPJ inválido: confira os números.'
     case 'email':
-      return EMAIL.test(value) && value.length <= 77 ? null : 'E-mail inválido.'
+      return isEmail(value) && value.length <= 77 ? null : 'E-mail inválido.'
     case 'phone': {
       const digits = value.replace(/\D/g, '')
       const national = digits.startsWith('55') && digits.length > 11 ? digits.slice(2) : digits
