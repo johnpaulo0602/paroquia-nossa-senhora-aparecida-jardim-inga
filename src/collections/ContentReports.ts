@@ -1,15 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAuthenticated } from '@/access'
-
-export const contentReportReasons = [
-  { label: 'Informação errada ou desatualizada', value: 'wrong-info' },
-  { label: 'Link que não abre ou imagem que não carrega', value: 'broken-link' },
-  { label: 'Conteúdo inadequado ou ofensivo', value: 'inappropriate' },
-  { label: 'Outro motivo', value: 'other' },
-] as const
-
-export type ContentReportReason = (typeof contentReportReasons)[number]['value']
+import { contentReportReasons } from '@/lib/content-report-reasons'
 
 /**
  * "Algo errado nesta página?" notices sent by readers from an article. Records are created
@@ -54,7 +46,7 @@ export const ContentReports: CollectionConfig = {
       label: 'O que a pessoa encontrou',
       type: 'select',
       required: true,
-      options: contentReportReasons.map((option) => ({ ...option })),
+      options: contentReportReasons.map(({ label, value }) => ({ label, value })),
       admin: { readOnly: true },
     },
     {
