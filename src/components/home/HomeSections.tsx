@@ -55,7 +55,7 @@ export function HomeSections({
   return (
     <div className={styles.home}>
       <div className={`container ${styles.hero}`}>
-        <HeroCarousel slides={slides} />
+        <HeroCarousel autoPlay slides={slides} />
       </div>
 
       <TodaySection dialog={dialog} home={home} masses={masses} today={today} />
