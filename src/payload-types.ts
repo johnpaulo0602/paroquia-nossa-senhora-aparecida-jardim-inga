@@ -260,6 +260,7 @@ export interface Media {
    * Gerada automaticamente no upload; usada enquanto a imagem carrega.
    */
   blurData?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2241,6 +2242,7 @@ export interface MediaSelect<T extends boolean = true> {
   source?: T;
   internalNotes?: T;
   blurData?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
