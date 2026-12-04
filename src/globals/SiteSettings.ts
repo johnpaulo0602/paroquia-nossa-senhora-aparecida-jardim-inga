@@ -41,13 +41,21 @@ export const SiteSettings: GlobalConfig = {
               name: 'shortName',
               label: 'Nome curto',
               type: 'text',
-              admin: { description: 'Usado onde há pouco espaço, como no menu do celular.' },
+              admin: {
+                description:
+                  'Só o nome da paróquia, sem o bairro (ex.: Nossa Senhora Aparecida). O bairro já aparece na assinatura.',
+              },
             },
             {
               name: 'logo',
               label: 'Logotipo',
               type: 'upload',
               relationTo: 'media',
+              required: false,
+              admin: {
+                description:
+                  'Não é mais usado no cabeçalho e no rodapé; o site usa a marca oficial em /public/brand.',
+              },
             },
             {
               type: 'row',

@@ -2206,9 +2206,12 @@ export interface SiteSetting {
   id: number;
   name: string;
   /**
-   * Usado onde há pouco espaço, como no menu do celular.
+   * Só o nome da paróquia, sem o bairro (ex.: Nossa Senhora Aparecida). O bairro já aparece na assinatura.
    */
   shortName?: string | null;
+  /**
+   * Não é mais usado no cabeçalho e no rodapé; o site usa a marca oficial em /public/brand.
+   */
   logo?: (number | null) | Media;
   diocese?: string | null;
   forania?: string | null;
