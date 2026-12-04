@@ -15,20 +15,30 @@
  */
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { parseArgs } from 'node:util'
 
 const { values: args } = parseArgs({
   options: { channel: { type: 'string' }, sha: { type: 'string' }, notes: { type: 'string' } },
 })
-const channel = args.channel
-const sha = args.sha || 'HEAD'
-const notesFile = args.notes || 'release-notes.md'
-if (!['rc', 'final'].includes(channel)) {
-  console.error('Uso: node scripts/release.mjs --channel rc|final [--sha <commit>]')
+const fail = (message) => {
+  console.error(message)
   process.exit(2)
 }
+const channel = args.channel
+if (!['rc', 'final'].includes(channel)) {
+  fail('Uso: node scripts/release.mjs --channel rc|final [--sha <commit>] [--notes <arquivo>]')
+}
+// Só um hash ou HEAD: nada que o git possa ler como opção (ex.: --output=...).
+const sha = args.sha || 'HEAD'
+if (!/^([0-9a-f]{7,40}|HEAD)$/i.test(sha)) fail(`--sha inválido: ${sha}`)
+// Só um nome de arquivo no diretório atual, sem caminho.
+const notesFile = args.notes || 'release-notes.md'
+if (!/^[\w.-]+\.md$/.test(notesFile)) fail(`--notes deve ser um nome de arquivo .md: ${notesFile}`)
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
+// Caminho fixo do git, em vez de procurá-lo no PATH (/usr/bin/git no Linux e no macOS).
+const GIT = '/usr/bin/git'
+const git = (...a) => execFileSync(GIT, a, { encoding: 'utf8' }).trim()
 const lines = (s) => s.split('\n').filter(Boolean)
 
 const FINAL = /^v(\d+)\.(\d+)\.(\d+)$/
@@ -170,6 +180,6 @@ notes += migrations.length
 if (repo && previousTag) {
   notes += `**Comparação:** https://github.com/${repo}/compare/${previousTag}...${tag}\n`
 }
-writeFileSync(notesFile, notes)
+writeFileSync(path.join(process.cwd(), path.basename(notesFile)), notes)
 
 output({ skip: false, version, tag, previous_tag: previousTag, prerelease: channel === 'rc' })
