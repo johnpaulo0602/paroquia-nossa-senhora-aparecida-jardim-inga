@@ -39,6 +39,22 @@ const dirname = path.dirname(filename)
 // Neon Object Storage (S3-compatible). Only active when MEDIA_BUCKET is set;
 // without it, uploads stay on the local `media/` folder.
 const mediaBucket = process.env.MEDIA_BUCKET
+const mediaEndpoint = process.env.AWS_ENDPOINT_URL_S3?.replace(/\/$/, '')
+
+/**
+ * Public address of a media file in the bucket, which is `public_read` (see neon.ts).
+ * Pages and the image optimizer read files straight from storage instead of through
+ * the Payload function. `/api/media/file/...` keeps working for links shared before.
+ */
+const publicMediaURL = ({ filename, prefix }: { filename: string; prefix?: string }) =>
+  [
+    mediaEndpoint,
+    mediaBucket,
+    ...(prefix ? prefix.split('/') : []).map(encodeURIComponent),
+    encodeURIComponent(filename),
+  ]
+    .filter(Boolean)
+    .join('/')
 
 export default buildConfig({
   serverURL: getServerURL(),
@@ -119,10 +135,10 @@ export default buildConfig({
     s3Storage({
       enabled: Boolean(mediaBucket),
       bucket: mediaBucket || '',
-      collections: { media: true },
+      collections: { media: { generateFileURL: publicMediaURL } },
       config: {
         // Endpoint, region and credentials come from the AWS_* env vars.
-        endpoint: process.env.AWS_ENDPOINT_URL_S3,
+        endpoint: mediaEndpoint,
         region: process.env.AWS_REGION || 'us-east-2',
         forcePathStyle: true, // required by Neon
       },

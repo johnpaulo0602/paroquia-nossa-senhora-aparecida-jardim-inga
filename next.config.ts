@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         hostname: '**',
         pathname: '/api/media/file/**',
       },
+      {
+        // Neon Object Storage bucket (public_read), one hostname per Neon branch.
+        protocol: 'https',
+        hostname: '**.aws.neon.tech',
+        pathname: '/uploads/**',
+      },
     ],
   },
   webpack: (webpackConfig) => {

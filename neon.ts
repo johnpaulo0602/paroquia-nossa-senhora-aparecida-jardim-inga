@@ -4,8 +4,9 @@ export default defineConfig({
   // Declare your Neon services here
   auth: false,
   buckets: {
-    // "private" is the default; use "public_read" for anonymous reads
-    uploads: { access: "private" },
+    // Site images: anonymous reads let pages and the Vercel image optimizer fetch files
+    // directly (see publicMediaURL in src/payload.config.ts). Writes still need a credential.
+    uploads: { access: "public_read" },
   },
   // Branch policy: per-branch tuning
   branch: (branch) => {

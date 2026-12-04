@@ -33,3 +33,10 @@ Rules for changes:
 - Check which database the local `.env` targets before running anything that writes: `neon checkout homolog` points it at staging, `neon checkout production` at production. Both commands rewrite `DATABASE_URL` and the `AWS_*` variables.
 - Keep `PAYLOAD_DB_PUSH=false` when `.env` targets either Neon branch and change the schema through migrations (`npm run payload -- migrate:create <name>`, then `migrate`). Schema push leaves a `dev` row in `payload_migrations` that makes the next deploy hang on an interactive prompt.
 - `migrate:create` asks interactive "create or rename?" questions when tables or enums are both added and removed; it needs a terminal.
+
+## Media storage
+
+Media files live in the Neon bucket `uploads`, which must be `public_read` on every branch the site runs on. Payload's `url` for a media document is the bucket's public address (`publicMediaURL` in `src/payload.config.ts`), so pages and the Vercel image optimizer read files straight from storage, not through the Payload function. `/api/media/file/<name>` still works for links shared earlier.
+
+- A bucket's access level cannot be changed after creation, and `neon config apply` does not change it on an existing bucket. To make a private `uploads` public: copy its objects to a temporary bucket, check both listings match, empty and delete `uploads`, recreate it with `neon bucket create uploads --access-level public_read --branch <branch>`, copy the objects back, check again, then delete the temporary bucket.
+- Status (2026-12-04): `homolog` is `public_read`; `production` is still `private`. Before merging this change into `main`, run the procedure above on the `production` branch, or every image on the live site breaks.
