@@ -168,10 +168,22 @@ a.textLinkOnDark:hover {
 
 .header {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.headerRow {
+  display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.headerIntro {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
 }
 
 .headerCopy {
@@ -187,11 +199,6 @@ a.textLinkOnDark:hover {
   line-height: 1.2;
 }
 
-.headerCopy p {
-  margin: 0;
-  color: var(--muted);
-}
-
 .headerDark .headerCopy :global(.eyebrow) {
   color: var(--gold-300);
 }
@@ -200,7 +207,7 @@ a.textLinkOnDark:hover {
   color: var(--on-dark);
 }
 
-.headerDark .headerCopy p {
+.headerDark .headerIntro {
   color: var(--on-dark-muted);
 }
 
@@ -246,6 +253,7 @@ a.textLinkOnDark:hover {
     padding-top: 0;
   }
 
+  .header,
   .headerCopy {
     gap: var(--space-2);
   }

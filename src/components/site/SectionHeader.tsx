@@ -27,12 +27,14 @@ export function SectionHeader({
   const classes = [styles.header, tone === 'dark' ? styles.headerDark : '', className].filter(Boolean).join(' ')
   return (
     <div className={classes}>
-      <div className={styles.headerCopy}>
-        <span className="eyebrow">{eyebrow}</span>
-        <h2 id={titleId}>{title}</h2>
-        {intro && <p>{intro}</p>}
+      <div className={styles.headerRow}>
+        <div className={styles.headerCopy}>
+          <span className="eyebrow">{eyebrow}</span>
+          <h2 id={titleId}>{title}</h2>
+        </div>
+        {action}
       </div>
-      {action}
+      {intro && <p className={styles.headerIntro}>{intro}</p>}
     </div>
   )
 }

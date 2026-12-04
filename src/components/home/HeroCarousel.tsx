@@ -18,6 +18,8 @@ type HeroCarouselProps = {
   slides: HeroSlide[]
   /** Accessible name of the carousel region. */
   label?: string
+  /** The page's h1 while ready-made art is showing (its text is part of the image). */
+  heading?: string
 }
 
 /** Same breakpoint as the stacked layout in HeroCarousel.module.css (md). */
@@ -67,12 +69,14 @@ function ArtBanner({ slide, eager }: { slide: ArtSlide; eager: boolean }) {
   )
 }
 
-function PhotoBanner({ slide, eager }: { slide: PhotoSlide; eager: boolean }) {
+function PhotoBanner({ slide, eager, active }: { slide: PhotoSlide; eager: boolean; active: boolean }) {
+  // The active photo slide carries the page's only h1; hidden slides keep an h2.
+  const Title = active ? 'h1' : 'h2'
   return (
     <div className={styles.photo}>
       <div className={styles.copy}>
         <span className="eyebrow">{slide.eyebrow}</span>
-        <h2 className={styles.title}>{slide.title}</h2>
+        <Title className={styles.title}>{slide.title}</Title>
         <p className={styles.summary}>{slide.summary}</p>
         <SmartLink icon className="button" external={slide.external} href={slide.href}>
           {slide.ctaLabel}
@@ -103,7 +107,11 @@ function PhotoBanner({ slide, eager }: { slide: PhotoSlide; eager: boolean }) {
   )
 }
 
-export function HeroCarousel({ slides, label = 'Destaques da paróquia' }: HeroCarouselProps) {
+export function HeroCarousel({
+  slides,
+  label = 'Destaques da paróquia',
+  heading = 'Paróquia Nossa Senhora Aparecida',
+}: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const active = slides[activeIndex] || slides[0]
   if (!active) return null
@@ -121,6 +129,7 @@ export function HeroCarousel({ slides, label = 'Destaques da paróquia' }: HeroC
         if (event.key === 'ArrowRight') selectSlide(activeIndex + 1)
       }}
     >
+      {active.kind === 'art' && <h1 className="sr-only">{heading}</h1>}
       {/* Every slide sits in the same grid cell, so the height never jumps between slides. */}
       <div className={styles.track}>
         {slides.map((slide, index) => {
@@ -140,7 +149,7 @@ export function HeroCarousel({ slides, label = 'Destaques da paróquia' }: HeroC
               {slide.kind === 'art' ? (
                 <ArtBanner eager={index === 0} slide={slide} />
               ) : (
-                <PhotoBanner eager={index === 0} slide={slide} />
+                <PhotoBanner active={isActive} eager={index === 0} slide={slide} />
               )}
             </div>
           )
