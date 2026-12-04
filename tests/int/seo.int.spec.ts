@@ -5,8 +5,10 @@ import {
   breadcrumbJsonLd,
   canonical,
   eventJsonLd,
+  faqJsonLd,
   postJsonLd,
   postPath,
+  richTextExcerpt,
   siteJsonLd,
 } from '@/lib/seo'
 import type { Event, Post, SiteSetting } from '@/payload-types'
@@ -125,5 +127,37 @@ describe('JSON-LD', () => {
   it('monta a trilha a partir do início', () => {
     const data = breadcrumbJsonLd([['Agenda', '/agenda']])
     expect(data.itemListElement.map((item) => item.item)).toEqual([`${SITE}/`, `${SITE}/agenda`])
+  })
+})
+
+describe('FAQ e descrições', () => {
+  it('monta o FAQPage com pergunta e resposta', () => {
+    const data = faqJsonLd([
+      { question: 'Quem pode ser padrinho?', answer: 'Quem tem 16 anos ou mais.' },
+    ])
+    expect(data).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Quem pode ser padrinho?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Quem tem 16 anos ou mais.' },
+        },
+      ],
+    })
+  })
+
+  it('extrai o texto do rich text e corta numa palavra inteira', () => {
+    const paragraph = (text: string) => ({ type: 'paragraph', children: [{ type: 'text', text }] })
+    const value = {
+      root: {
+        type: 'root',
+        children: [paragraph('Primeira frase.'), paragraph('Segunda frase mais longa.')],
+      },
+    }
+    expect(richTextExcerpt(value)).toBe('Primeira frase. Segunda frase mais longa.')
+    expect(richTextExcerpt(value, 24)).toBe('Primeira frase. Segunda…')
+    expect(richTextExcerpt(null)).toBe('')
   })
 })

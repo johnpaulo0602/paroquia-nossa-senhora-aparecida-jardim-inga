@@ -143,7 +143,7 @@ export function PastoralDetail({ pastoral, events = [] }: { pastoral: Pastoral; 
                 ))}
               </ul>
             ) : (
-              <p>Dias, horários e locais a confirmar com a secretaria.</p>
+              <p>A secretaria informa os dias, horários e locais dos encontros.</p>
             )}
           </section>
           {events.length > 0 ? (

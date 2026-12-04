@@ -7,7 +7,8 @@ import { getSacramentGuide } from '@/components/life/queries'
 export const metadata: Metadata = {
   alternates: { canonical: '/vida/catequese' },
   title: 'Catequese',
-  description: 'Orientações para a catequese e a participação na vida da comunidade.',
+  description:
+    'Catequese, Primeira Eucaristia e Crisma para crianças, jovens e adultos na Paróquia Nossa Senhora Aparecida, no Jardim Ingá, com perguntas frequentes.',
 }
 
 export default async function CatechesisPage() {

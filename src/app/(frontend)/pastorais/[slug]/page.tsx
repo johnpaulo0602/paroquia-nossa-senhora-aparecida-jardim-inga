@@ -7,6 +7,7 @@ import { getPastoralBySlug } from '@/components/life/queries'
 import { addDays, parishDateKey } from '@/lib/agenda'
 import { findEventOccurrences, firstOfEach } from '@/lib/event-occurrences'
 import { getCMS } from '@/lib/payload'
+import { richTextExcerpt } from '@/lib/seo'
 
 type PastoralPageProps = {
   params: Promise<{ slug: string }>
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: PastoralPageProps): Promise<M
 
   return {
     title: pastoral.title,
-    description: `Conheça a missão, as atividades e as formas de participação da pastoral ${pastoral.title}.`,
+    description:
+      richTextExcerpt(pastoral.mission) ||
+      `Conheça a missão, as atividades e as formas de participação da pastoral ${pastoral.title}.`,
     alternates: { canonical: `/pastorais/${encodeURIComponent(pastoral.slug)}` },
   }
 }

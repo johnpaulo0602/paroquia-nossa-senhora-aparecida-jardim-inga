@@ -4,6 +4,8 @@ import * as migration_20261111_035810_cms_simplification from './20261111_035810
 import * as migration_20261204_012642_highlights_banner_type from './20261204_012642_highlights_banner_type';
 import * as migration_20261204_024337_events_category from './20261204_024337_events_category';
 import * as migration_20261204_042930_events_recurrence from './20261204_042930_events_recurrence';
+import * as migration_20261204_051332_sacrament_guides_faq from './20261204_051332_sacrament_guides_faq';
+import * as migration_20261204_051500_sacramentos_pastorais_conteudo from './20261204_051500_sacramentos_pastorais_conteudo';
 
 export const migrations = [
   {
@@ -34,6 +36,16 @@ export const migrations = [
   {
     up: migration_20261204_042930_events_recurrence.up,
     down: migration_20261204_042930_events_recurrence.down,
-    name: '20261204_042930_events_recurrence'
+    name: '20261204_042930_events_recurrence',
+  },
+  {
+    up: migration_20261204_051332_sacrament_guides_faq.up,
+    down: migration_20261204_051332_sacrament_guides_faq.down,
+    name: '20261204_051332_sacrament_guides_faq',
+  },
+  {
+    up: migration_20261204_051500_sacramentos_pastorais_conteudo.up,
+    down: migration_20261204_051500_sacramentos_pastorais_conteudo.down,
+    name: '20261204_051500_sacramentos_pastorais_conteudo',
   },
 ];

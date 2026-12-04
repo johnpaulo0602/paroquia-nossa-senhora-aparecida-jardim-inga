@@ -222,3 +222,36 @@ export function breadcrumbJsonLd(items: [string, string][]) {
     })),
   }
 }
+
+/** `FAQPage` from question/answer pairs (sacrament guides). Empty lists render nothing. */
+export function faqJsonLd(items: { question: string; answer: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  }
+}
+
+type LexicalNode = { text?: unknown; children?: LexicalNode[] }
+
+/** Plain text of a rich-text field, cut on a word boundary for meta descriptions. */
+export function richTextExcerpt(value: unknown, max = 155): string {
+  const parts: string[] = []
+  const walk = (node: LexicalNode) => {
+    if (typeof node.text === 'string') parts.push(node.text)
+    node.children?.forEach(walk)
+    if (node.children) parts.push(' ')
+  }
+  const root = (value as { root?: LexicalNode } | null)?.root
+  if (root) walk(root)
+  const text = parts.join('').replace(/\s+/g, ' ').trim()
+  if (text.length <= max) return text
+  const cut = text.slice(0, max - 1)
+  // Keep the last word when the cut lands right at its end.
+  const end = text[max - 1] === ' ' ? cut.length : cut.lastIndexOf(' ')
+  return `${cut.slice(0, end).replace(/[\s,;:]+$/, '')}…`
+}

@@ -1,11 +1,13 @@
 import Link from 'next/link'
 
 import type { SacramentGuide } from '@/payload-types'
+import { JsonLd } from '@/components/site/JsonLd'
 import { PageHeader } from '@/components/site/PageHeader'
 import { RichText } from '@/components/site/RichText'
 
 import { SacramentRequestForm } from '@/components/forms/SacramentRequestForm'
 import { featureEnabled } from '@/lib/features'
+import { faqJsonLd } from '@/lib/seo'
 
 import { EmptyState } from './EmptyState'
 import { getActiveCommunities } from './queries'
@@ -25,6 +27,7 @@ export async function SacramentGuideView({
 }: SacramentGuideViewProps) {
   const sections = guide?.sections ?? []
   const requirements = guide?.requirements ?? []
+  const faq = guide?.faq ?? []
   const title = guide?.title ?? fallbackTitle
   const formType =
     featureEnabled('SACRAMENT_FORM_ENABLED') &&
@@ -69,6 +72,11 @@ export async function SacramentGuideView({
                   <a href="#guia-requisitos">Requisitos</a>
                 </li>
               ) : null}
+              {faq.length > 0 ? (
+                <li>
+                  <a href="#guia-perguntas">Perguntas frequentes</a>
+                </li>
+              ) : null}
               <li>
                 <a href="#guia-secretaria">Atendimento</a>
               </li>
@@ -109,6 +117,23 @@ export async function SacramentGuideView({
                   </li>
                 ))}
               </ul>
+            </section>
+          ) : null}
+
+          {faq.length > 0 ? (
+            <section aria-labelledby="guia-perguntas">
+              <h2 id="guia-perguntas">Perguntas frequentes</h2>
+              <div className={styles.faq}>
+                {faq.map((item, index) => (
+                  <details key={item.id ?? index}>
+                    <summary>{item.question}</summary>
+                    {item.answer.split(/\n{2,}/).map((paragraph, paragraphIndex) => (
+                      <p key={paragraphIndex}>{paragraph}</p>
+                    ))}
+                  </details>
+                ))}
+              </div>
+              <JsonLd data={faqJsonLd(faq)} />
             </section>
           ) : null}
         </div>
