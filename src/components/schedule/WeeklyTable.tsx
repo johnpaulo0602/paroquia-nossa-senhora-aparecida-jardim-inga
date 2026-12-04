@@ -72,7 +72,7 @@ export function WeeklyTable({
                             <li key={slot.rule.id}>
                               <Link
                                 aria-haspopup="dialog"
-                                aria-label={`${slot.rule.title}, ${weekdayWords[index]}${slot.tag ? ` (${slot.tag})` : ''} às ${formatTime(slot.time)}${slot.endTime ? ` até ${formatTime(slot.endTime)}` : ''}, ${community.name}. Ver detalhes`}
+                                aria-label={`${slot.rule.title}, ${weekdayWords[index]} às ${formatTime(slot.time)}${slot.endTime ? ` até ${formatTime(slot.endTime)}` : ''}${slot.tag ? ` ${slot.tag}` : ''}, ${community.name}. Ver detalhes`}
                                 className={styles.pill}
                                 data-opener={`${slot.rule.id}-semana`}
                                 data-sunday={index === 0 || undefined}
@@ -80,7 +80,7 @@ export function WeeklyTable({
                                 scroll={false}
                               >
                                 {formatTimeRange(slot.time, slot.endTime).replace(' às ', '–')}
-                                {slot.tag && <span className={styles.pillTag}>{slot.tag}</span>}
+                                {slot.tag && <span className={styles.pillTag}> {slot.tag}</span>}
                               </Link>
                             </li>
                           ))}

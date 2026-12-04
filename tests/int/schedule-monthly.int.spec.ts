@@ -45,8 +45,9 @@ describe('missa mensal nos componentes de /horarios', () => {
       createElement(WeeklyTable, { communities: [matriz], week, type: 'mass', todayIndex: 1, slotHref }),
     )
     const pill = table.querySelector('a[data-opener="13-semana"]')
-    expect(pill?.textContent).toBe('07h001º do mês')
-    expect(pill?.getAttribute('aria-label')).toContain('sábado (1º do mês) às 07h00')
+    expect(pill?.textContent).toBe('07h00 1º do mês')
+    // The visible text ("07h00 1º do mês") appears as is in the accessible name (axe keeps parentheses).
+    expect(pill?.getAttribute('aria-label')).toContain('sábado às 07h00 1º do mês')
   })
 
   it('o acordeão por capela também mostra a marca do mês', () => {
@@ -55,7 +56,7 @@ describe('missa mensal nos componentes de /horarios', () => {
     )
     expect(accordion.textContent).toContain('Sáb 07h00 (1º do mês)')
     expect(accordion.querySelector('a[data-opener="13-capela"]')?.getAttribute('aria-label')).toContain(
-      'sábado (1º do mês) às 07h00',
+      'sábado às 07h00 1º do mês',
     )
   })
 
