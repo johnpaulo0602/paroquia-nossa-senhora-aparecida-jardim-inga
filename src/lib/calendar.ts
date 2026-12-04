@@ -36,7 +36,7 @@ const foldLine = (line: string) => {
   return chunks.join('\r\n')
 }
 
-export const generateEventICS = (event: CalendarEvent, now = new Date()) => {
+const eventLines = (event: CalendarEvent, now: Date) => {
   const startsAt = new Date(event.startsAt)
   const endsAt = new Date(event.endsAt)
 
@@ -45,10 +45,6 @@ export const generateEventICS = (event: CalendarEvent, now = new Date()) => {
   }
 
   const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'CALSCALE:GREGORIAN',
-    'PRODID:-//Paroquia Nossa Senhora Aparecida//Agenda//PT-BR',
     'BEGIN:VEVENT',
     `UID:${escapeICS(String(event.slug || event.id))}@paroquia-jardim-inga`,
     `DTSTAMP:${formatUTC(now)}`,
@@ -60,7 +56,46 @@ export const generateEventICS = (event: CalendarEvent, now = new Date()) => {
   ]
 
   if (event.url) lines.push(`URL:${escapeICS(event.url)}`)
-  lines.push('END:VEVENT', 'END:VCALENDAR')
+  lines.push('END:VEVENT')
+  return lines
+}
 
-  return `${lines.map(foldLine).join('\r\n')}\r\n`
+const calendarHeader = [
+  'BEGIN:VCALENDAR',
+  'VERSION:2.0',
+  'CALSCALE:GREGORIAN',
+  'PRODID:-//Paroquia Nossa Senhora Aparecida//Agenda//PT-BR',
+]
+
+const serialize = (lines: string[]) => `${lines.map(foldLine).join('\r\n')}\r\n`
+
+export const generateEventICS = (event: CalendarEvent, now = new Date()) =>
+  serialize([...calendarHeader, ...eventLines(event, now), 'END:VCALENDAR'])
+
+/**
+ * A subscribable feed (calendar apps refresh it on their own). Events without valid dates
+ * are skipped instead of breaking the whole feed.
+ */
+export const generateCalendarFeedICS = (
+  events: CalendarEvent[],
+  { name, now = new Date() }: { name: string; now?: Date },
+) => {
+  const body = events.flatMap((event) => {
+    try {
+      return eventLines(event, now)
+    } catch {
+      return []
+    }
+  })
+
+  return serialize([
+    ...calendarHeader,
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escapeICS(name)}`,
+    'X-WR-TIMEZONE:America/Sao_Paulo',
+    'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+    'X-PUBLISHED-TTL:PT6H',
+    ...body,
+    'END:VCALENDAR',
+  ])
 }

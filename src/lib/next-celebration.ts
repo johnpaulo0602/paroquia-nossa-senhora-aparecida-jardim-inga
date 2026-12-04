@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
 import { getParishDateParts } from './dates'
-import { resolveCelebrationsForDate } from './schedule'
+import { loadCelebrationRules, resolveCelebrationsForDates } from './celebrations'
 
 export type NextCelebration = {
   date: string
@@ -34,43 +34,11 @@ export async function getNextCelebration(
     return dateKey(date)
   })
 
-  const [rules, exceptions] = await Promise.all([
-    payload.find({
-      collection: 'celebrations',
-      where: {
-        and: [
-          { active: { not_equals: false } },
-          { or: [{ validTo: { greater_than_equal: today } }, { validTo: { exists: false } }] },
-        ],
-      },
-      sort: 'time',
-      limit: 500,
-      depth: 1,
-      draft: false,
-      overrideAccess: false,
-    }),
-    payload.find({
-      collection: 'celebration-exceptions',
-      where: {
-        and: [{ date: { greater_than_equal: today } }, { date: { less_than_equal: dates.at(-1) } }],
-      },
-      limit: 200,
-      depth: 1,
-      draft: false,
-      overrideAccess: false,
-    }),
-  ])
-
-  const ruleList = rules.docs.map((rule) => ({
-    ...rule,
-    celebrationType: rule.celebrationType || 'other',
-  }))
-  const exceptionList = exceptions.docs.flatMap((exception) =>
-    exception.exceptionType ? [{ ...exception, exceptionType: exception.exceptionType }] : [],
-  )
+  const { rules, exceptions } = await loadCelebrationRules(payload, { from: today, to: dates.at(-1)! })
+  const byDate = resolveCelebrationsForDates(rules, exceptions, dates)
 
   for (const date of dates) {
-    const next = resolveCelebrationsForDate(ruleList, exceptionList, date).find(
+    const next = byDate.get(date)?.find(
       (item) => date > today || item.time > nowTime,
     )
     if (!next) continue
