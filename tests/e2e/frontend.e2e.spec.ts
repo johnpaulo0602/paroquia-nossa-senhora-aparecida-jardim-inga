@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test'
 const publicRoutes = [
   '/',
   '/comunicacao',
-  '/comunicacao/album-matriz',
+  '/comunicacao/jubileu-de-prata-padre-inaldo-jardim-inga',
   '/agenda',
-  '/eventos/encontro-de-formacao-2026-11-15',
+  '/eventos/reuniao-pastoral-da-sobriedade',
   '/horarios',
   '/secretaria',
   '/contato',
@@ -20,9 +20,9 @@ const publicRoutes = [
   '/vida/matrimonio',
   '/vida/pastorais',
   '/pastorais/liturgia-musica',
+  '/pastorais/sobriedade',
   '/vida/in-cordibus-pastorum',
   '/vida/espiritualidade',
-  '/reflexoes/escuta',
   '/vida/mural-do-dizimo',
   '/projetos',
   '/contribuir',
@@ -55,7 +55,7 @@ test('apresenta 404 para conteúdo inexistente', async ({ page }) => {
 })
 
 test('exporta arquivo ICS válido para evento público', async ({ request }) => {
-  const response = await request.get('/eventos/encontro-de-formacao-2026-11-15/ics')
+  const response = await request.get('/eventos/reuniao-pastoral-da-sobriedade/ics')
 
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toContain('text/calendar')

@@ -18,7 +18,7 @@ Portal da Paróquia Nossa Senhora Aparecida, no Jardim Ingá (Diocese de Luziân
 </p>
 
 > [!NOTE]
-> O conteúdo de demonstração (seed) vem do protótipo em `docs/prototipo`: textos, pesquisas e acervo de referência. No CMS, cada registro é marcado pela **origem** (oficial, pesquisa, acervo ou demonstração) e não deve ser tratado como informação oficial sem revisão da paróquia.
+> O seed recria o conteúdo publicado no site a partir do snapshot em `scripts/seed-data` (textos e imagens reduzidas). Para atualizar o snapshot, rode `npm run seed:snapshot`: ele lê só a API pública, então rascunhos, anotações internas, usuários e formulários não saem do banco. No CMS, cada registro é marcado pela **origem** (oficial, pesquisa, acervo ou demonstração) e não deve ser tratado como informação oficial sem revisão da paróquia.
 
 ## Sumário
 
@@ -85,7 +85,7 @@ cp .env.example .env                           # defina um PAYLOAD_SECRET seguro
 docker compose -f docker/postgres.yml up -d    # só o banco
 npm install
 npm run generate:types
-npm run seed                                   # opcional: conteúdo de demonstração
+npm run seed                                   # opcional: conteúdo do site (snapshot)
 npm run dev                                    # http://localhost:3000 e /admin
 ```
 
@@ -381,7 +381,8 @@ Testes de integração barram desvios: `tests/int/design-tokens.int.spec.ts` fal
 | --- | --- |
 | `npm run dev` | Desenvolvimento com push automático do schema |
 | `npm run build` / `npm start` | Build e servidor de produção |
-| `npm run seed` | Conteúdo de demonstração e admin inicial (idempotente) |
+| `npm run seed` | Conteúdo do site, do snapshot em `scripts/seed-data`, e admin inicial (idempotente) |
+| `npm run seed:snapshot` | Novo snapshot do conteúdo publicado, lido da API pública do site |
 | `npm run generate:types` | Regenera `src/payload-types.ts` |
 | `npm run payload -- migrate` | Aplica migrações (`migrate:create` para gerar uma nova) |
 | `npm run media:blur` | Gera a prévia desfocada das imagens enviadas antes do campo existir |
@@ -434,7 +435,7 @@ Em vez do Postgres local, o projeto pode usar um banco Neon e guardar as mídias
    O comando preenche `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` e `AWS_REGION`. Ele reescreve `DATABASE_URL` a cada execução, assim como `neon env pull`.
 
 3. Defina `MEDIA_BUCKET=uploads` no `.env`. Com essa variável, os uploads do Payload vão para o bucket; sem ela, ficam na pasta local `media/`.
-4. Aplique as migrações e, se quiser, o conteúdo de demonstração:
+4. Aplique as migrações e, se quiser, o conteúdo do site (snapshot):
 
    ```bash
    npm run payload -- migrate
