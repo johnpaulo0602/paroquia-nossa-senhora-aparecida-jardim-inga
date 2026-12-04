@@ -15,18 +15,12 @@ test('horários mostra a próxima celebração e filtra por chips sem botão', a
   )
 })
 
-test('agenda abre em próximos eventos com um único seletor', async ({ page }) => {
+test('agenda abre na lista a partir de hoje', async ({ page }) => {
   await page.goto('/agenda')
 
-  const views = page.getByRole('navigation', { name: 'Como ver a agenda' })
-  await expect(views.getByRole('link', { name: 'Próximos' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
-  await expect(page.getByRole('button', { name: 'Filtrar' })).toHaveCount(0)
-
-  await views.getByRole('link', { name: 'Calendário' }).click()
-  await expect(page).toHaveURL(/visualizacao=calendario/)
+  const views = page.getByRole('navigation', { name: 'Modo de visualização' })
+  await expect(views.getByRole('link', { name: 'Lista' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { level: 2, name: 'A partir de hoje' })).toBeVisible()
 })
 
 const publicRoutes = [
