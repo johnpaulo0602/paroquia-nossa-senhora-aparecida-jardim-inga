@@ -13,7 +13,7 @@ export const headerGroups: NavGroup[] = [
   {
     label: 'A paróquia',
     links: [
-      { label: 'Nossa história', url: '/paroquia' },
+      { label: 'Nossa história', url: '/historia-paroquia' },
       { label: 'Nossa padroeira', url: '/padroeira' },
       { label: 'Clero e equipe', url: '/equipe' },
       { label: 'Comunidades', url: '/comunidades' },
@@ -51,7 +51,7 @@ export const footerGroups: NavGroup[] = [
   {
     label: 'A paróquia',
     links: [
-      { label: 'Nossa história', url: '/paroquia' },
+      { label: 'Nossa história', url: '/historia-paroquia' },
       { label: 'Nossa padroeira', url: '/padroeira' },
       { label: 'Estrutura da paróquia', url: '/equipe' },
       { label: 'Comunidades', url: '/comunidades' },

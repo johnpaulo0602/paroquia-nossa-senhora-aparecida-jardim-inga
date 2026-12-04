@@ -27,7 +27,7 @@ const publicRoutes = [
   '/',
   '/horarios',
   '/agenda',
-  '/paroquia',
+  '/historia-paroquia',
   '/padroeira',
   '/equipe',
   '/comunidades',

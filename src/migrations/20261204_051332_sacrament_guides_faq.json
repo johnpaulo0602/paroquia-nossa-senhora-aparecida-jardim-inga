@@ -13630,7 +13630,7 @@
         "/horarios",
         "/secretaria",
         "/contato",
-        "/paroquia",
+        "/historia-paroquia",
         "/padroeira",
         "/equipe",
         "/comunidades",
@@ -13709,7 +13709,7 @@
         "/horarios",
         "/secretaria",
         "/contato",
-        "/paroquia",
+        "/historia-paroquia",
         "/padroeira",
         "/equipe",
         "/comunidades",
@@ -13783,7 +13783,7 @@
         "/horarios",
         "/secretaria",
         "/contato",
-        "/paroquia",
+        "/historia-paroquia",
         "/padroeira",
         "/equipe",
         "/comunidades",
@@ -13857,7 +13857,7 @@
         "/horarios",
         "/secretaria",
         "/contato",
-        "/paroquia",
+        "/historia-paroquia",
         "/padroeira",
         "/equipe",
         "/comunidades",
@@ -16033,6 +16033,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f6086964-7dc1-4ad3-a92f-22ca250f3cd9",
+  "id": "34b20c81-c998-40b0-821e-57959e65453e",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

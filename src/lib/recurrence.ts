@@ -355,6 +355,6 @@ export function icsRecurrence(schedule: EventSchedule) {
   }
   return {
     rrule: parts.join(';'),
-    exdates: [...rule.skip].sort().map((key) => icsLocal(key, rule.startTime)),
+    exdates: [...rule.skip].sort((a, b) => a.localeCompare(b)).map((key) => icsLocal(key, rule.startTime)),
   }
 }

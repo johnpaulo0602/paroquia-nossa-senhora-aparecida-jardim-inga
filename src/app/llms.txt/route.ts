@@ -24,7 +24,7 @@ const pages: [string, string, string][] = [
   ['Secretaria', '/secretaria', 'endereço, telefone e horário de atendimento'],
   ['Sacramentos', '/vida', 'batismo, catequese, crisma e matrimônio: requisitos e inscrição'],
   ['Comunidades', '/comunidades', 'a igreja matriz e as capelas da paróquia'],
-  ['Nossa história', '/paroquia', 'história da paróquia e da igreja matriz'],
+  ['Nossa história', '/historia-paroquia', 'história da paróquia e da igreja matriz'],
   ['Nossa padroeira', '/padroeira', 'Nossa Senhora Aparecida e a festa de 12 de outubro'],
   ['Pastorais e movimentos', '/vida/pastorais', 'grupos e como participar'],
   ['Comunicação', '/comunicacao', 'notícias, comunicados e artigos'],

@@ -45,7 +45,7 @@ test('dropdown fecha ao navegar e marca a seção atual', async ({ page }) => {
 
   await trigger.click()
   await nav(page).getByRole('link', { name: 'Nossa história' }).click()
-  await expect(page).toHaveURL(/\/paroquia$/)
+  await expect(page).toHaveURL(/\/historia-paroquia$/)
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
   await trigger.click()
