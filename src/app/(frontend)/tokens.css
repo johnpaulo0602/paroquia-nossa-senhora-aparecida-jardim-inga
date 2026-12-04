@@ -10,22 +10,25 @@
   --navy-600: #1b3c63; /* hover, dark surfaces */
 
   /* Color · blue */
-  --blue-500: #507899; /* secondary text, eyebrow · 4.7:1 */
+  --blue-500: #466b8c; /* secondary text, eyebrow · 5.6:1 on white, 5.2:1 on blue-50, 5:1 on surface-strong */
   --blue-300: #7ca9ce; /* decorative only */
   --blue-100: #dcebf5; /* selection, chips */
   --blue-50: #f3f7fb; /* soft surfaces */
   --surface-strong: #edf3f8; /* hover surface, date badges */
 
   /* Color · gold */
-  --gold-500: #b9944f; /* decorative only (2.9:1): active underline, focus ring */
+  --gold-500: #b9944f; /* decorative only (2.8:1): ornaments, never a state indicator */
   --gold-700: #8a6a2f; /* gold text · 5:1 */
-  --gold-300: #d9c08a; /* gold text on navy only · 7.6:1 on navy-800 */
+  --gold-300: #d9c08a; /* gold text on navy only · 7.6:1 on navy-800, 6.3:1 on navy-600 */
+  --focus: #9a7a3a; /* focus ring and active-menu indicator · 4:1 on white, 3.6:1 on navy-800 */
+  --focus-on-dark: var(--gold-300); /* focus ring on navy-600 bands, where --focus drops below 3:1 */
 
   /* Color · text and lines */
   --ink: #344355; /* body text · 10:1 */
   --muted: #5b6b7d; /* metadata · 5.5:1 */
   --line: #e0e7ee; /* borders, dividers */
-  --line-strong: #c9d6e3; /* input and secondary button borders */
+  --line-strong: #c9d6e3; /* decorative dividers and hover borders only (1.5:1) */
+  --border-control: #7a8ea3; /* borders of inputs, selects, chips, secondary buttons · 3.4:1 on white */
   --on-dark: #ffffff;
   --on-dark-muted: #c7d5e5; /* secondary text on navy · 8:1 on navy-800 */
 
@@ -39,7 +42,7 @@
   --success-200: #b5d8c0;
   --success-50: #f1f9f4;
 
-  /* Aliases kept for existing modules */
+  /* Deprecated aliases: use the full names above in new code */
   --navy: var(--navy-800);
   --blue: var(--blue-300);
   --gold: var(--gold-500);
@@ -56,6 +59,10 @@
   --text-2xl: 2rem; /* 32px · h2 */
   --text-3xl: 2.75rem; /* 44px · h1 */
   --text-4xl: 3.5rem; /* 56px · display */
+  /* Fluid headings: the only sizes h1/h2 use */
+  --text-h1: clamp(2.25rem, 4vw, 2.75rem); /* 36 → 44px */
+  --text-h2: clamp(1.75rem, 3vw, 2rem); /* 28 → 32px */
+  --measure: 68ch; /* max line length for running text */
   --tracking-tight: -0.02em;
   --tracking-snug: -0.01em;
   --tracking-caps: 0.14em;
@@ -71,6 +78,11 @@
   --space-16: 64px;
   --space-24: 96px;
 
+  /* Sizes */
+  --control-h: 48px; /* buttons, inputs */
+  --target-min: 44px; /* smallest touch target: chips, icon buttons */
+  --header-h: 88px; /* sticky header height (64px at ≤1280px, set in styles.css) */
+
   /* Radius */
   --radius-sm: 8px; /* inputs */
   --radius-md: 12px; /* dropdowns, small cards */
@@ -81,6 +93,11 @@
   --shadow-sm: 0 1px 2px rgb(16 42 76 / 6%), 0 4px 12px rgb(16 42 76 / 6%);
   --shadow-lg: 0 18px 45px rgb(16 42 76 / 12%);
   --shadow: var(--shadow-lg);
+
+  /* Status icons (Lucide circle-*), used as masks so they take currentColor */
+  --icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
 
   /* Motion */
   --dur-fast: 120ms;

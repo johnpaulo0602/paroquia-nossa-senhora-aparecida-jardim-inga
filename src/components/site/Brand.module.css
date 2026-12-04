@@ -3,7 +3,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  color: var(--navy);
+  color: var(--navy-800);
   text-decoration: none;
 }
 

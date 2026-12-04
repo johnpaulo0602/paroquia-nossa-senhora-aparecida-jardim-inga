@@ -13,11 +13,6 @@ export const poppins = localFont({
       weight: '400',
     },
     {
-      path: '../../../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2',
-      style: 'normal',
-      weight: '500',
-    },
-    {
       path: '../../../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2',
       style: 'normal',
       weight: '600',

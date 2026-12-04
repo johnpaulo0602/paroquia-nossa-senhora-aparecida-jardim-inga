@@ -18,7 +18,7 @@
 
 .field label,
 .legend {
-  color: var(--navy);
+  color: var(--navy-800);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -39,8 +39,8 @@
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--line-strong);
+  min-height: var(--control-h);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--paper);
   padding: 11px 14px;
@@ -64,8 +64,14 @@
 .field input:focus-visible,
 .field select:focus-visible,
 .field textarea:focus-visible {
-  border-color: var(--navy);
+  border-color: var(--navy-800);
   outline-offset: 2px;
+}
+
+/* A field the server or the browser rejected. */
+.field [aria-invalid='true'],
+.field [aria-invalid='true']:hover {
+  border-color: var(--danger-500);
 }
 
 .fieldset {
@@ -97,7 +103,7 @@
   width: 20px;
   height: 20px;
   margin: 2px 0 0;
-  accent-color: var(--navy);
+  accent-color: var(--navy-800);
 }
 
 /* Bots fill every field; people never see this one. */
@@ -127,23 +133,42 @@
 
 .error,
 .success {
+  position: relative;
   border-radius: var(--radius-sm);
   margin: 0;
-  padding: 14px 18px;
+  padding: 14px 18px 14px 48px;
   font-size: var(--text-sm);
   line-height: 1.6;
 }
 
+.error::before,
+.success::before {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  width: 20px;
+  height: 20px;
+  content: '';
+}
+
+.error::before {
+  background: var(--danger-500);
+  mask: var(--icon-alert) center / contain no-repeat;
+}
+
+.success::before {
+  background: var(--success-500);
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
 .error {
   border: 1px solid var(--danger-200);
-  border-left: 3px solid var(--danger-500);
   background: var(--danger-50);
   color: var(--danger-700);
 }
 
 .success {
   border: 1px solid var(--success-200);
-  border-left: 3px solid var(--success-500);
   background: var(--success-50);
   color: var(--success-700);
 }

@@ -2,16 +2,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 45px;
-  margin-top: 65px;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
   border-radius: var(--radius-lg);
-  padding: 38px 40px;
+  padding: 40px;
   background: var(--surface-strong);
 }
 
 .callout h2 {
   margin: 12px 0;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: var(--text-h2);
   line-height: 1.35;
 }
 
@@ -31,8 +31,8 @@
   .callout {
     flex-direction: column;
     align-items: flex-start;
-    gap: 25px;
-    margin-top: 40px;
-    padding: 26px;
+    gap: var(--space-6);
+    margin-top: var(--space-12);
+    padding: var(--space-6);
   }
 }

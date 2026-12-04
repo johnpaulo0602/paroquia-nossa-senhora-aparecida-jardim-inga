@@ -76,8 +76,8 @@
 
 .highlightControls button {
   min-width: 42px;
-  min-height: 42px;
-  border: 1px solid var(--line-strong);
+  min-height: var(--target-min);
+  border: 1px solid var(--border-control);
   border-radius: 50%;
   background: transparent;
   color: var(--navy-800);
