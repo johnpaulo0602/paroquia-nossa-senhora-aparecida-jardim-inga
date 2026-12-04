@@ -77,9 +77,24 @@ jobs:
   sonar:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Banco descartável para os testes de integração que geram a cobertura.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      PAYLOAD_SECRET: ci-only-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SHOW_DEMO_CONTENT: 'true'
+      NODE_OPTIONS: --no-deprecation
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
     steps:
       - name: SONAR_TOKEN ausente
         if: env.SONAR_TOKEN == ''
@@ -90,8 +105,17 @@ jobs:
         with:
           fetch-depth: 0 # histórico completo para o blame e a detecção de código novo
 
-      # Falha se a "Automatic Analysis" estiver ligada no SonarCloud: desligue-a em
-      # Administration → Analysis Method para usar esta análise.
+      - uses: ./.github/actions/setup
+        if: env.SONAR_TOKEN != ''
+
+      # Cobertura dos testes de integração (coverage/lcov.info). Se falhar, a análise segue sem ela.
+      - name: Cobertura (Vitest)
+        if: env.SONAR_TOKEN != ''
+        continue-on-error: true
+        run: |
+          npm run seed
+          npm run test:coverage
+
       - name: Análise
         id: sonar
         if: env.SONAR_TOKEN != ''

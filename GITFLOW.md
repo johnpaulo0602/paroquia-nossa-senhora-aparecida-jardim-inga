@@ -220,7 +220,7 @@ gh pr create --base main --title "fix(forms): ..."
 | `Lint` | PR e push em `homolog`/`main` | ESLint, `tsc --noEmit`, confere se `payload-types.ts` e o importMap estão atualizados | Sim |
 | `Testes` | PR e push em `homolog`/`main` | Vitest e Playwright num Postgres descartável com o seed, e `next build` | Sim |
 | `Título do PR` | PR aberto ou editado | Título no padrão Conventional Commits (vira o commit do squash) | Sim |
-| `Segurança` | PR, push e toda segunda | Trivy (dependências, segredos, Dockerfile), SonarQube Cloud e revisão de dependências do PR | Não |
+| `Segurança` | PR, push e toda segunda | Trivy (dependências, segredos, Dockerfile), SonarQube Cloud com a cobertura dos testes de integração (`npm run test:coverage`) e revisão de dependências do PR | Não |
 | `Release` | Deploy da Vercel concluído | Tags e releases, ver passos 3 e 5 | — |
 | Dependabot | Semanal (npm) e mensal (actions, Docker) | PRs de atualização para `homolog` | — |
 
