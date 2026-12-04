@@ -8,7 +8,6 @@ import * as migration_20261204_044847_historia_paroquia_path from './20261204_04
 import * as migration_20261204_045351_schedule_feast_end_time from './20261204_045351_schedule_feast_end_time';
 import * as migration_20261204_051332_sacrament_guides_faq from './20261204_051332_sacrament_guides_faq';
 import * as migration_20261204_051500_sacramentos_pastorais_conteudo from './20261204_051500_sacramentos_pastorais_conteudo';
-import * as migration_20261204_055303_snapshot_check from './20261204_055303_snapshot_check';
 
 export const migrations = [
   {
@@ -60,10 +59,5 @@ export const migrations = [
     up: migration_20261204_051500_sacramentos_pastorais_conteudo.up,
     down: migration_20261204_051500_sacramentos_pastorais_conteudo.down,
     name: '20261204_051500_sacramentos_pastorais_conteudo',
-  },
-  {
-    up: migration_20261204_055303_snapshot_check.up,
-    down: migration_20261204_055303_snapshot_check.down,
-    name: '20261204_055303_snapshot_check'
   },
 ];

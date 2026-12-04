@@ -42,8 +42,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/horarios' },
-  title: 'Missas e celebrações',
-  description: 'Horários de missas, confissões, adoração e celebrações nas comunidades da paróquia.',
+  title: 'Missas e horários',
+  description: 'Horários de missas, confissões e adoração na matriz e nas capelas da paróquia, com endereço e como chegar.',
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
