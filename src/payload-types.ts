@@ -1112,6 +1112,10 @@ export interface Celebration {
   celebrationType?: ('mass' | 'confession' | 'adoration' | 'other') | null;
   community: number | Community;
   weekday: 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
+  /**
+   * Para uma missa que só acontece uma vez por mês, como a do primeiro sábado.
+   */
+  monthWeek?: ('every' | 'first' | 'second' | 'third' | 'fourth' | 'last') | null;
   time:
     | '05:00'
     | '05:15'
@@ -2013,6 +2017,7 @@ export interface CelebrationsSelect<T extends boolean = true> {
   celebrationType?: T;
   community?: T;
   weekday?: T;
+  monthWeek?: T;
   time?: T;
   endTime?: T;
   validFrom?: T;

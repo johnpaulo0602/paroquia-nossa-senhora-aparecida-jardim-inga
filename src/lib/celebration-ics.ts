@@ -6,7 +6,8 @@ import { generateEventICS } from './calendar'
 import { icsLocal, parishInstant } from './recurrence'
 import {
   communityOf,
-  nextDateOnWeekday,
+  isMonthly,
+  nextDateForRule,
   weekdays,
   type CelebrationException,
   type CelebrationRule,
@@ -14,6 +15,7 @@ import {
 } from './schedule'
 
 const icsWeekdays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
+const icsMonthPositions: Record<string, string> = { first: '1', second: '2', third: '3', fourth: '4', last: '-1' }
 
 /** Without an end time a celebration is written as one hour long (capped at 23h59). */
 const endOf = (time: string, endTime?: string | null) => {
@@ -48,8 +50,8 @@ export function occurrenceICS(item: DayCelebration, details: Details, now = new 
 }
 
 /**
- * A weekly rule as a repeating entry (`RRULE:FREQ=WEEKLY`), from today or its "Vale a partir de"
- * until its "Vale até", in Brasília time. Dates cancelled ahead of time become EXDATEs.
+ * A weekly rule as a repeating entry (`RRULE:FREQ=WEEKLY`, or `FREQ=MONTHLY;BYDAY=1SA` for a
+ * monthly one), from today or its "Vale a partir de" until its "Vale até", in Brasília time. Dates cancelled ahead of time become EXDATEs.
  * Null when the rule has no date left.
  */
 export function recurringICS(
@@ -58,12 +60,14 @@ export function recurringICS(
   now = new Date(),
 ) {
   const from = rule.validFrom && rule.validFrom.slice(0, 10) > today ? rule.validFrom.slice(0, 10) : today
-  const firstDate = nextDateOnWeekday(from, rule.weekday)
+  const firstDate = nextDateForRule(from, rule)
   const until = rule.validTo?.slice(0, 10) ?? null
   if (!firstDate || (until && firstDate > until)) return null
 
   const end = endOf(rule.time, rule.endTime)
-  const parts = ['FREQ=WEEKLY', `BYDAY=${icsWeekdays[weekdays.indexOf(rule.weekday as (typeof weekdays)[number])]}`]
+  const day = icsWeekdays[weekdays.indexOf(rule.weekday as (typeof weekdays)[number])]
+  const monthPosition = icsMonthPositions[rule.monthWeek ?? ''] ?? ''
+  const parts = isMonthly(rule) ? ['FREQ=MONTHLY', `BYDAY=${monthPosition}${day}`] : ['FREQ=WEEKLY', `BYDAY=${day}`]
   if (until) {
     // The end of "Vale até" in Brasília, written in UTC as RFC 5545 requires.
     const last = new Date(parishInstant(until, '23:59').getTime() + 59_000)

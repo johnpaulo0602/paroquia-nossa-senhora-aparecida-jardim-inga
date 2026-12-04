@@ -12,6 +12,15 @@ import {
 import { editorialFields } from '@/fields/editorial'
 import { timeField } from '@/fields/time'
 
+const monthWeekOptions = [
+  { label: 'Toda semana', value: 'every' },
+  { label: 'Só na 1ª semana do mês (ex.: primeiro sábado)', value: 'first' },
+  { label: 'Só na 2ª semana do mês', value: 'second' },
+  { label: 'Só na 3ª semana do mês', value: 'third' },
+  { label: 'Só na 4ª semana do mês', value: 'fourth' },
+  { label: 'Só na última semana do mês', value: 'last' },
+]
+
 const validateDateRange: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
   const validFrom = 'validFrom' in data ? data.validFrom : originalDoc?.validFrom
   const validTo = 'validTo' in data ? data.validTo : originalDoc?.validTo
@@ -91,6 +100,16 @@ export const Celebrations: CollectionConfig = {
         { label: 'Sexta-feira', value: 'friday' },
         { label: 'Sábado', value: 'saturday' },
       ],
+    },
+    {
+      name: 'monthWeek',
+      label: 'Frequência',
+      type: 'select',
+      defaultValue: 'every',
+      options: monthWeekOptions,
+      admin: {
+        description: 'Para uma missa que só acontece uma vez por mês, como a do primeiro sábado.',
+      },
     },
     {
       type: 'row',
