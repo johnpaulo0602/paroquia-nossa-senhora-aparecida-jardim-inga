@@ -1,5 +1,7 @@
 'use client'
 
+import { SelectField } from '@/components/site/SelectField'
+
 import styles from './forms.module.css'
 import { Consent, Field, Honeypot, Submit, Success } from './parts'
 import { text, useSiteForm } from './useSiteForm'
@@ -53,26 +55,30 @@ export function ContactForm() {
       </div>
       <div className={styles.row}>
         <Field id="contact-subject" label="Assunto">
-          <select defaultValue="" id="contact-subject" name="subject" required>
-            <option disabled value="">
-              Escolha um assunto
-            </option>
-            <option value="sacraments">Sacramentos (batismo, casamento, catequese)</option>
-            <option value="participation">Participar de uma pastoral ou comunidade</option>
-            <option value="partnerships">Projetos e parcerias</option>
-            <option value="communication">Comunicação e notícias</option>
-            <option value="other">Outro assunto</option>
-          </select>
+          <SelectField>
+            <select defaultValue="" id="contact-subject" name="subject" required>
+              <option disabled value="">
+                Escolha um assunto
+              </option>
+              <option value="sacraments">Sacramentos (batismo, casamento, catequese)</option>
+              <option value="participation">Participar de uma pastoral ou comunidade</option>
+              <option value="partnerships">Projetos e parcerias</option>
+              <option value="communication">Comunicação e notícias</option>
+              <option value="other">Outro assunto</option>
+            </select>
+          </SelectField>
         </Field>
         <Field id="contact-relation" label="Você é">
-          <select defaultValue="" id="contact-relation" name="relation" required>
-            <option disabled value="">
-              Escolha uma opção
-            </option>
-            <option value="parishioner">Paroquiano(a)</option>
-            <option value="visitor">Visitante</option>
-            <option value="interested">Quero conhecer a paróquia</option>
-          </select>
+          <SelectField>
+            <select defaultValue="" id="contact-relation" name="relation" required>
+              <option disabled value="">
+                Escolha uma opção
+              </option>
+              <option value="parishioner">Paroquiano(a)</option>
+              <option value="visitor">Visitante</option>
+              <option value="interested">Quero conhecer a paróquia</option>
+            </select>
+          </SelectField>
         </Field>
       </div>
       <Field id="contact-message" label="Mensagem">

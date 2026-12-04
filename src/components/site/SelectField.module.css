@@ -1,0 +1,28 @@
+.wrap {
+  position: relative;
+  display: block;
+}
+
+.inline {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* Two classes deep, so it wins over the plain `.field select` rules of each form. */
+.wrap > select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: calc(var(--space-3) * 2 + 16px);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.wrap .arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 16px;
+  height: 16px;
+  color: var(--navy-800);
+  pointer-events: none;
+  transform: translateY(-50%);
+}

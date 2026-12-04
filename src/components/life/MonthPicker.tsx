@@ -2,6 +2,8 @@
 
 import { useId, useState } from 'react'
 
+import { SelectField } from '@/components/site/SelectField'
+
 import styles from './life.module.css'
 
 const months = [
@@ -30,13 +32,15 @@ export function MonthPicker({ initialMonth }: { initialMonth: number }) {
         <h2 id={`${selectId}-title`}>Aniversariantes do mês</h2>
         <p>Uma lembrança carinhosa para quem partilha a caminhada conosco.</p>
         <label htmlFor={selectId}>Selecione o mês</label>
-        <select id={selectId} value={month} onChange={(event) => setMonth(event.target.value)}>
-          {months.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+        <SelectField className={styles.birthdaySelect} inline>
+          <select id={selectId} value={month} onChange={(event) => setMonth(event.target.value)}>
+            {months.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </SelectField>
       </div>
       <div className={styles.birthdayResult} role="status" aria-live="polite">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
