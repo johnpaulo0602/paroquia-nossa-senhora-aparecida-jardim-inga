@@ -2,6 +2,7 @@ import { slugField } from 'payload'
 import type { CollectionConfig } from 'payload'
 
 import { canEditContent, contentRoles, hiddenUnless, isAdminOrEditor } from '@/access'
+import { slugifyPt } from '@/lib/slug'
 
 /** Subjects of the posts ("Advento", "Natal"…): the chips at the end of an article. */
 export const Tags: CollectionConfig = {
@@ -30,6 +31,11 @@ export const Tags: CollectionConfig = {
       required: true,
       admin: { placeholder: 'Ex.: Advento' },
     },
-    slugField({ useAsSlug: 'name' }),
+    slugField({
+      useAsSlug: 'name',
+      // Payload's default drops accented letters (Presépio → prespio).
+      slugify: ({ valueToSlugify }) =>
+        typeof valueToSlugify === 'string' ? slugifyPt(valueToSlugify) || undefined : undefined,
+    }),
   ],
 }

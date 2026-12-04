@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { extractHeadings, getReadingTime, slugifyHeading } from '@/lib/articles'
+import {
+  extractHeadings,
+  formatShortDate,
+  getReadingTime,
+  initials,
+  slugifyHeading,
+  wasUpdated,
+} from '@/lib/articles'
 
 type Node = Record<string, unknown>
 
@@ -97,5 +104,24 @@ describe('títulos do artigo', () => {
       'acao-de-gracas-sao-joao-nossa-senhora',
     )
     expect(slugifyHeading('???')).toBe('secao')
+  })
+})
+
+describe('detalhes do artigo', () => {
+  it('formata a data curta no fuso da paróquia', () => {
+    expect(formatShortDate('2026-12-04T12:00:00.000Z')).toBe('4 dez 2026')
+    expect(formatShortDate('2027-01-01T01:00:00.000Z')).toBe('31 dez 2026')
+  })
+
+  it('tira as iniciais do nome, sem títulos nem partículas', () => {
+    expect(initials('Pe. João da Silva')).toBe('JS')
+    expect(initials('Maria')).toBe('M')
+    expect(initials('  ')).toBe('')
+  })
+
+  it('só considera atualizado depois de um dia', () => {
+    expect(wasUpdated('2026-12-01T10:00:00Z', '2026-12-02T09:00:00Z')).toBe(false)
+    expect(wasUpdated('2026-12-01T10:00:00Z', '2026-12-02T11:00:00Z')).toBe(true)
+    expect(wasUpdated(null, '2026-12-02T11:00:00Z')).toBe(false)
   })
 })

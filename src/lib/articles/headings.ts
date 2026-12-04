@@ -1,3 +1,5 @@
+import { slugifyPt } from '@/lib/slug'
+
 import { type LexicalNode, nodeText, rootOf } from './lexical'
 
 export type ArticleHeading = { id: string; text: string; level: 2 | 3 }
@@ -7,13 +9,7 @@ export const RESERVED_SECTION_IDS = ['fonte', 'leia-tambem'] as const
 
 /** URL-safe id in Portuguese: no accents, lower case, words joined by hyphens. */
 export function slugifyHeading(text: string): string {
-  const slug = text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  return slug || 'secao'
+  return slugifyPt(text) || 'secao'
 }
 
 /**
