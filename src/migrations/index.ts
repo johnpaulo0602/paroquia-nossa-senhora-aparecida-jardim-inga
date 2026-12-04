@@ -5,6 +5,7 @@ import * as migration_20261204_012642_highlights_banner_type from './20261204_01
 import * as migration_20261204_024337_events_category from './20261204_024337_events_category';
 import * as migration_20261204_042930_events_recurrence from './20261204_042930_events_recurrence';
 import * as migration_20261204_044847_historia_paroquia_path from './20261204_044847_historia_paroquia_path';
+import * as migration_20261204_045351_schedule_feast_end_time from './20261204_045351_schedule_feast_end_time';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261204_044847_historia_paroquia_path.up,
     down: migration_20261204_044847_historia_paroquia_path.down,
     name: '20261204_044847_historia_paroquia_path'
+  },
+  {
+    up: migration_20261204_045351_schedule_feast_end_time.up,
+    down: migration_20261204_045351_schedule_feast_end_time.down,
+    name: '20261204_045351_schedule_feast_end_time'
   },
 ];
