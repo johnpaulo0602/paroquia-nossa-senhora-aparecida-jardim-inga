@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 
 import { CommunicationFeed } from '@/components/communication/CommunicationFeed'
-import { HighlightsCarousel } from '@/components/communication/HighlightsCarousel'
+import { HeroCarousel } from '@/components/home/HeroCarousel'
+import styles from '@/components/communication/communication.module.css'
 import { PageHeader } from '@/components/site/PageHeader'
+import { highlightsToSlides } from '@/lib/hero-slides'
 import { activeDuring, getCMS } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
@@ -41,6 +43,8 @@ export default async function CommunicationPage() {
     }),
   ])
 
+  const slides = highlightsToSlides(highlights.docs)
+
   return (
     <div className="page">
       <div className="container">
@@ -49,7 +53,12 @@ export default async function CommunicationPage() {
           title="Comunicação da paróquia"
           intro="Notícias, reflexões e registros da nossa caminhada."
         />
-        <HighlightsCarousel highlights={highlights.docs} />
+        {/* No highlights: the feed below already lists every post, so render nothing. */}
+        {slides.length > 0 && (
+          <div className={styles.highlights}>
+            <HeroCarousel label="Conteúdos em destaque" slides={slides} />
+          </div>
+        )}
         <CommunicationFeed
           initialPosts={posts.docs}
           initialTotal={posts.totalDocs}

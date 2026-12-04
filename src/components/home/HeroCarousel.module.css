@@ -1,209 +1,223 @@
-.carousel {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--navy-800);
+/* Hybrid hero: each slide is either ready-made art (the text is in the image) or a photo with
+   the text beside it, never on top of it. Controls sit below the banner, on the page surface. */
+
+/* All slides share one grid cell, so the carousel is as tall as its tallest slide. */
+.track {
+  display: grid;
 }
 
 .slide {
-  position: relative;
-  isolation: isolate;
-  min-height: 505px;
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
 }
 
-.media {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
+.slide[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
 }
 
-.media::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--navy-950) 97%, transparent) 0%, color-mix(in srgb, var(--navy-800) 91%, transparent) 25%, color-mix(in srgb, var(--navy-800) 38%, transparent) 60%, color-mix(in srgb, var(--navy-800) 3%, transparent));
-  content: '';
-}
+/* Ready-made art ------------------------------------------------------------------------- */
 
-.image {
+.art {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 70% center;
+  aspect-ratio: 1920 / 700;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--blue-50) var(--art-blur, none) center / cover no-repeat;
+}
+
+.art picture {
+  display: contents;
+}
+
+/* contain, not cover: when a taller photo slide stretches the cell, the art keeps its text
+   whole and the blurred preview fills the bands. At the art's own ratio both look the same. */
+.artImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Photo + text --------------------------------------------------------------------------- */
+
+.photo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1920 / 700;
+  grid-template-areas: 'copy media';
+  grid-template-columns: 5fr 7fr;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--blue-50);
 }
 
 .copy {
-  max-width: 690px;
-  padding: 75px 60px 95px;
-  color: var(--on-dark);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  grid-area: copy;
+  padding: var(--space-12);
 }
 
-.copy :global(.eyebrow) {
-  color: var(--on-dark-muted);
-}
-
-.copy h1 {
-  margin: 19px 0 22px;
-  color: var(--on-dark);
-  font-size: clamp(2.25rem, 4vw, 3rem);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.18;
-}
-
-.copy p {
-  max-width: 385px;
-  margin-bottom: 26px;
-  color: var(--line);
-  font-size: var(--text-sm);
-  line-height: 1.9;
-}
-
-.heroButton {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 22px;
-  border: 1px solid var(--paper);
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  padding: 13px 22px;
+.title {
+  margin: var(--space-3) 0 var(--space-4);
   color: var(--navy-800);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
+  font-size: var(--text-h1);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.15;
 }
 
-.heroButton:hover {
+.summary {
+  display: -webkit-box;
+  max-width: 44ch;
+  margin: 0 0 var(--space-6);
+  overflow: hidden;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.media {
+  position: relative;
+  min-height: 0;
+  grid-area: media;
   background: var(--surface-strong);
 }
 
-.controls {
+.photoImage {
   position: absolute;
-  right: 30px;
-  bottom: 24px;
-  left: 60px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Controls ------------------------------------------------------------------------------- */
+
+.controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
 }
 
 .dots {
   display: flex;
-  gap: 6px;
+  min-width: 0;
 }
 
 .dots button {
   position: relative;
-  width: 30px;
-  height: 32px;
+  flex: 0 1 var(--target-min);
+  min-width: 24px;
+  width: var(--target-min);
+  height: var(--target-min);
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
+  cursor: pointer;
 }
 
 .dots button::after {
   position: absolute;
-  top: 12px;
-  left: 11px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--blue-300);
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border-control);
   content: '';
+  transform: translate(-50%, -50%);
 }
 
 .dots button[aria-pressed='true']::after {
-  left: 4px;
-  width: 21px;
-  border-radius: 5px;
-  background: var(--paper);
+  width: 24px;
+  background: var(--navy-800);
 }
 
 .arrows {
   display: flex;
-  gap: 8px;
+  flex-shrink: 0;
+  gap: var(--space-2);
 }
 
 .arrows button {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--on-dark) 31%, transparent);
+  width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--on-dark) 9%, transparent);
-  color: var(--on-dark);
-  font-size: var(--text-base);
-}
-
-.arrows button:hover {
-  background: color-mix(in srgb, var(--on-dark) 19%, transparent);
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .copy {
-    animation: enter 350ms ease-out;
+  .slide {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility var(--dur-base) var(--ease-out);
   }
 
-  .heroButton,
   .arrows button {
-    transition: background 180ms ease;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+}
+
+@media (max-width: 1024px) {
+  .photo {
+    grid-template-columns: 1fr 1fr;
   }
 
-  @keyframes enter {
-    from {
-      opacity: 0.6;
-      transform: translateY(6px);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
+  .copy {
+    padding: var(--space-8);
   }
 }
 
 @media (max-width: 768px) {
-  .carousel {
-    border-radius: var(--radius-lg);
+  /* Vertical art when there is one; otherwise the wide art is shown whole. */
+  .art {
+    aspect-ratio: 4 / 5;
+    background-image: var(--art-blur-mobile, var(--art-blur, none));
   }
 
-  /* Leave room above the fold for the next-celebration strip. */
-  .slide {
-    min-height: min(440px, 62svh);
+  .artWideOnly {
+    aspect-ratio: 1920 / 700;
+    background-image: none;
   }
 
-  .media::after {
-    background: linear-gradient(0deg, var(--navy-950), color-mix(in srgb, var(--navy-800) 85%, transparent) 43%, color-mix(in srgb, var(--navy-800) 31%, transparent) 100%);
+  .photo {
+    aspect-ratio: auto;
+    grid-template-areas:
+      'media'
+      'copy';
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .image {
-    object-position: 68% center;
+  .media {
+    aspect-ratio: 16 / 10;
   }
 
   .copy {
-    max-width: none;
-    padding: 140px 22px 76px;
+    justify-content: flex-start;
+    padding: var(--space-4) var(--space-6) var(--space-6);
   }
 
-  .copy h1 {
-    margin-block: 14px;
-    font-size: var(--text-2xl);
-    letter-spacing: var(--tracking-tight);
+  /* h1 size wraps to 5 lines at 375px and pushes the next-celebration strip below the fold. */
+  .title {
+    margin-block: var(--space-1) var(--space-2);
+    font-size: var(--text-h2);
   }
 
-  .copy p {
-    max-width: 310px;
-    font-size: var(--text-sm);
-  }
-
-  .controls {
-    right: 18px;
-    bottom: 16px;
-    left: 25px;
-  }
-
-  .arrows button {
-    width: 34px;
-    height: 34px;
+  .summary {
+    margin-bottom: var(--space-4);
   }
 }

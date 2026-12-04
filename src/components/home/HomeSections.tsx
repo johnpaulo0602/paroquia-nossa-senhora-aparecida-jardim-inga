@@ -162,6 +162,7 @@ export function HomeSections({
   return (
     <div className="page">
       <div className={`container ${styles.home}`}>
+        <h1 className="sr-only">Paróquia Nossa Senhora Aparecida · Jardim Ingá, Luziânia (GO)</h1>
         <HeroCarousel slides={slides} />
 
         {nextCelebration && (

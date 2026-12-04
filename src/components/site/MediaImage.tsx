@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import type { CSSProperties } from 'react'
 
 import type { Media } from '@/payload-types'
 
@@ -9,9 +10,10 @@ type MediaImageProps = {
   sizes?: string
   /** Above-the-fold image (logo, first hero slide): load eagerly with high priority. */
   eager?: boolean
+  style?: CSSProperties
 }
 
-function normalizeMediaSrc(url: string): string {
+export function normalizeMediaSrc(url: string): string {
   if (url.startsWith('/')) return url
   try {
     const parsed = new URL(url)
@@ -24,7 +26,14 @@ function normalizeMediaSrc(url: string): string {
   return url
 }
 
-export function MediaImage({ image, alt, className, sizes = '100vw', eager }: MediaImageProps) {
+export function MediaImage({
+  image,
+  alt,
+  className,
+  sizes = '100vw',
+  eager,
+  style,
+}: MediaImageProps) {
   if (!image || typeof image === 'number' || !image.url) return null
 
   return (
@@ -38,6 +47,7 @@ export function MediaImage({ image, alt, className, sizes = '100vw', eager }: Me
       blurDataURL={image.blurData || undefined}
       sizes={sizes}
       src={normalizeMediaSrc(image.url)}
+      style={style}
       width={image.width || 1200}
     />
   )
