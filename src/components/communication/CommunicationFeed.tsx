@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 
 import type { Post } from '@/payload-types'
@@ -8,6 +9,14 @@ import { PostCard } from './PostCard'
 import styles from './communication.module.css'
 
 type Format = 'all' | Post['format']
+
+/** Subject or category picked from an article (?assunto= / ?categoria=). */
+export type FeedFilter = {
+  tagId?: number
+  tagName?: string
+  category?: NonNullable<Post['category']>
+  categoryLabel?: string
+}
 
 type PostsResponse = {
   docs: Post[]
@@ -24,10 +33,12 @@ const filters: { value: Format; label: string }[] = [
 ]
 
 export function CommunicationFeed({
+  filter = {},
   initialPosts,
   initialTotal,
   initialHasNextPage,
 }: {
+  filter?: FeedFilter
   initialPosts: Post[]
   initialTotal: number
   initialHasNextPage: boolean
@@ -61,6 +72,8 @@ export function CommunicationFeed({
       if (nextFormat !== 'all') {
         params.set('where[and][1][format][equals]', nextFormat)
       }
+      if (filter.tagId) params.set('where[and][2][tags][in]', String(filter.tagId))
+      if (filter.category) params.set('where[and][3][category][equals]', filter.category)
 
       try {
         const response = await fetch(`/api/posts?${params.toString()}`, {
@@ -91,8 +104,15 @@ export function CommunicationFeed({
         if (request.current === controller) setLoading(false)
       }
     },
-    [],
+    [filter.tagId, filter.category],
   )
+
+  const filterLabel = [
+    filter.tagName ? `Assunto: ${filter.tagName}` : null,
+    filter.categoryLabel ? `Categoria: ${filter.categoryLabel}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   const changeFormat = (nextFormat: Format) => {
     if (nextFormat === format && !error) return
@@ -107,6 +127,12 @@ export function CommunicationFeed({
           {loading && !posts.length ? 'Carregando conteúdos…' : `${posts.length} de ${total} conteúdos`}
         </p>
       </div>
+      {filterLabel && (
+        <p className={styles.activeFilter}>
+          <span>{filterLabel}</span>
+          <Link href="/comunicacao">Ver todos os conteúdos</Link>
+        </p>
+      )}
       <div className={styles.filters} aria-label="Filtrar publicações por formato">
         {filters.map((filter) => (
           <button

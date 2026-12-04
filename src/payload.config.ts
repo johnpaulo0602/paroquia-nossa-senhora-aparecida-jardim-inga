@@ -14,6 +14,8 @@ import { CelebrationExceptions } from './collections/CelebrationExceptions'
 import { Celebrations } from './collections/Celebrations'
 import { Communities } from './collections/Communities'
 import { ContactMessages } from './collections/ContactMessages'
+import { ContentReports } from './collections/ContentReports'
+import { Documents } from './collections/Documents'
 import { Events } from './collections/Events'
 import { Highlights } from './collections/Highlights'
 import { Media } from './collections/Media'
@@ -26,6 +28,7 @@ import { Projects } from './collections/Projects'
 import { SacramentGuides } from './collections/SacramentGuides'
 import { SacramentRequests } from './collections/SacramentRequests'
 import { Sponsors } from './collections/Sponsors'
+import { Tags } from './collections/Tags'
 import { TitheInterests } from './collections/TitheInterests'
 import { Users } from './collections/Users'
 import { ContactPage } from './globals/ContactPage'
@@ -88,6 +91,7 @@ export default buildConfig({
   collections: [
     // Notícias e avisos
     Posts,
+    Tags,
     Highlights,
     Notices,
     // Missas e agenda
@@ -106,8 +110,11 @@ export default buildConfig({
     SacramentRequests,
     TitheInterests,
     NewsletterSubscribers,
+    // Comunicação
+    ContentReports,
     // Imagens
     Media,
+    Documents,
     // Configurações
     Users,
   ],
@@ -135,7 +142,10 @@ export default buildConfig({
     s3Storage({
       enabled: Boolean(mediaBucket),
       bucket: mediaBucket || '',
-      collections: { media: { generateFileURL: publicMediaURL } },
+      collections: {
+        media: { generateFileURL: publicMediaURL },
+        documents: { generateFileURL: publicMediaURL },
+      },
       config: {
         // Endpoint, region and credentials come from the AWS_* env vars.
         endpoint: mediaEndpoint,

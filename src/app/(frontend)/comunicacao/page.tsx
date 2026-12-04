@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
-import { CommunicationFeed } from '@/components/communication/CommunicationFeed'
+import { CommunicationFeed, type FeedFilter } from '@/components/communication/CommunicationFeed'
+import { postCategoryLabels } from '@/components/communication/content'
 import { HeroCarousel } from '@/components/home/HeroCarousel'
 import styles from '@/components/communication/communication.module.css'
 import { PageHeader } from '@/components/site/PageHeader'
@@ -15,10 +16,39 @@ export const metadata: Metadata = {
   description: 'Notícias, artigos, fotografias e vídeos da Paróquia Nossa Senhora Aparecida.',
 }
 
-export default async function CommunicationPage() {
+type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+const single = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value)?.trim() || undefined
+
+export default async function CommunicationPage({ searchParams }: PageProps) {
   const payload = await getCMS()
   const now = new Date()
   const active = activeDuring(now)
+  const query = await searchParams
+
+  // ?assunto=<tag slug> and ?categoria=<category>: the chips at the end of an article.
+  const tagSlug = single(query.assunto)
+  const tag = tagSlug
+    ? (
+        await payload.find({
+          collection: 'tags',
+          where: { slug: { equals: tagSlug } },
+          limit: 1,
+          depth: 0,
+          overrideAccess: false,
+        })
+      ).docs[0]
+    : undefined
+  const categoryValue = single(query.categoria)
+  const category =
+    categoryValue && categoryValue in postCategoryLabels
+      ? (categoryValue as keyof typeof postCategoryLabels)
+      : undefined
+  const filter: FeedFilter = {
+    ...(tag ? { tagId: tag.id, tagName: tag.name } : {}),
+    ...(category ? { category, categoryLabel: postCategoryLabels[category] } : {}),
+  }
 
   const [highlights, posts] = await Promise.all([
     payload.find({
@@ -34,7 +64,13 @@ export default async function CommunicationPage() {
     }),
     payload.find({
       collection: 'posts',
-      where: { editorialAreas: { contains: 'communication' } },
+      where: {
+        and: [
+          { editorialAreas: { contains: 'communication' } },
+          ...(filter.tagId ? [{ tags: { in: [filter.tagId] } }] : []),
+          ...(filter.category ? [{ category: { equals: filter.category } }] : []),
+        ],
+      },
       sort: '-publishedAt',
       limit: 6,
       page: 1,
@@ -61,6 +97,7 @@ export default async function CommunicationPage() {
           </div>
         )}
         <CommunicationFeed
+          filter={filter}
           initialPosts={posts.docs}
           initialTotal={posts.totalDocs}
           initialHasNextPage={posts.hasNextPage}
