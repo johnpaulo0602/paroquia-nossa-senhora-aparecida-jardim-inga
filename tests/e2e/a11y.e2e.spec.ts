@@ -6,7 +6,7 @@ const routes = [
   '/',
   '/horarios',
   '/agenda',
-  '/paroquia',
+  '/historia-paroquia',
   '/comunidades',
   '/vida',
   '/vida/batismo',

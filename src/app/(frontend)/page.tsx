@@ -90,7 +90,7 @@ export default async function Home() {
           summary:
             'Este espaço reunirá os destaques da nossa comunidade. Enquanto isso, conheça a paróquia e participe da nossa caminhada.',
           ctaLabel: 'Conheça a paróquia',
-          href: '/paroquia',
+          href: '/historia-paroquia',
         },
       ]
 
