@@ -27,6 +27,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     '.next/',
     'docs/prototipo/',
+    'docs/readme/diagramas/fonte/vendor/',
     'src/migrations/',
     'src/payload-types.ts',
     'src/payload-generated-schema.ts',

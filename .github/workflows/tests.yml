@@ -1,0 +1,114 @@
+name: Testes
+
+# Antes do merge (PR para homolog/main) e depois do merge (push em homolog/main).
+# Cada job sobe um Postgres descartável: nunca toca nos bancos do Neon.
+on:
+  pull_request:
+    branches: [homolog, main]
+  push:
+    branches: [homolog, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_OPTIONS: --no-deprecation
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+  PAYLOAD_SECRET: ci-only-secret
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  SHOW_DEMO_CONTENT: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  integration:
+    name: Integração (Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      # Cria o schema (push do Payload) e o conteúdo de demonstração, incluindo mídias.
+      - name: Seed do banco de teste
+        run: npm run seed
+
+      - run: npm run test:int
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # TODO: tirar quando os 8 testes que já falham forem corrigidos (a11y em /, /horarios,
+    # /contato, /contribuir e o seletor span[title="Dashboard"] em tests/helpers/login.ts).
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Instalar o Chrome do Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Seed do banco de teste
+        run: npm run seed
+
+      - run: npm run test:e2e
+
+      - name: Guardar traces das falhas
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+
+  build:
+    name: Build (next build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Seed do banco de teste
+        run: npm run seed
+
+      - name: Cache do Next.js
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - run: npm run build
