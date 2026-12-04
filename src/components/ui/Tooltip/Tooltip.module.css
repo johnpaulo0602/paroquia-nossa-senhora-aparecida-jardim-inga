@@ -24,8 +24,9 @@
   text-transform: none;
   white-space: normal;
   pointer-events: none;
+  /* display: none while closed, so a hidden tip near the edge never widens the page. */
+  display: none;
   opacity: 0;
-  visibility: hidden;
   transform: translateX(calc(-50% + var(--tip-shift, 0px)));
 }
 
@@ -38,8 +39,8 @@
 }
 
 .tip[data-open='true'] {
+  display: block;
   opacity: 1;
-  visibility: visible;
 }
 
 .arrow {
@@ -64,7 +65,13 @@
   .tip {
     transition:
       opacity var(--dur-fast) var(--ease-out),
-      visibility var(--dur-fast);
+      display var(--dur-fast) allow-discrete;
+  }
+
+  @starting-style {
+    .tip[data-open='true'] {
+      opacity: 0;
+    }
   }
 }
 
