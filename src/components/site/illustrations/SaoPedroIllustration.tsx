@@ -18,7 +18,7 @@ export function SaoPedroIllustration({ className }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <rect className={styles.fillBlue50} width="560" height="480" rx="24" />
-      <g className={styles.cloud}>
+      <g className={styles.cloud} data-motion="cloud">
         <g className={styles.fillBlue100} transform="translate(70 96) scale(0.8)">
           <circle cx="0" cy="0" r="22" />
           <circle cx="26" cy="-10" r="28" />
@@ -233,7 +233,7 @@ export function SaoPedroIllustration({ className }: { className?: string }) {
           strokeWidth="24"
           strokeLinecap="round"
         />
-        <g className={styles.keys}>
+        <g className={styles.keys} data-motion="keys">
           <circle
             className={styles.strokeGold700}
             cx="144"
@@ -367,7 +367,7 @@ export function SaoPedroIllustration({ className }: { className?: string }) {
           strokeLinecap="round"
         />
         {/* braço que corre o dedo pela lista */}
-        <g className={styles.arm}>
+        <g className={styles.arm} data-motion="arm">
           <path
             className={styles.strokeNavy600}
             d="M228 246 Q256 286 290 280"
@@ -381,6 +381,7 @@ export function SaoPedroIllustration({ className }: { className?: string }) {
       </g>
       <text
         className={`${styles.question} ${styles.fillBlue500}`}
+        data-motion="question"
         x="236"
         y="132"
         fontFamily="Poppins, Arial, sans-serif"
