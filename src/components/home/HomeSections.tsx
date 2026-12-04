@@ -226,7 +226,13 @@ export function HomeSections({
               <div className={styles.postGrid}>
                 {posts.map((post) => (
                   <article className={styles.postCard} key={post.id}>
-                    <SmartLink className={styles.postCover} href={`/comunicacao/${post.slug}`}>
+                    {/* A capa repete o link do título: fica fora da navegação por teclado e leitor de tela. */}
+                    <SmartLink
+                      aria-hidden="true"
+                      className={styles.postCover}
+                      href={`/comunicacao/${post.slug}`}
+                      tabIndex={-1}
+                    >
                       {post.cover ? (
                         <MediaImage
                           alt=""
