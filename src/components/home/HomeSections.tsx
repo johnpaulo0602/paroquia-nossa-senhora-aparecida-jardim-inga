@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { Community, Event, HomePage as HomePageData, Post, Project } from '@/payload-types'
 import { Icon, resolveIcon } from '@/components/site/Icon'
 import type { NextCelebration } from '@/lib/next-celebration'
+import { eventHref } from '@/lib/event-occurrences'
 import { MediaImage } from '@/components/site/MediaImage'
 import { SmartLink } from '@/components/site/SmartLink'
 
@@ -334,7 +335,7 @@ export function HomeSections({
                     return (
                       <SmartLink
                         className={styles.eventRow}
-                        href={`/eventos/${event.slug}`}
+                        href={eventHref(event)}
                         key={event.id}
                       >
                         <time className={styles.eventDate} dateTime={event.startsAt}>

@@ -2,6 +2,10 @@ import Link from 'next/link'
 
 import type { Community, Pastoral, Person } from '@/payload-types'
 import { RichText } from '@/components/site/RichText'
+import { fullEventDate } from '@/components/events/content'
+import { formatParishTime } from '@/lib/dates'
+import { eventHref, type EventOccurrence } from '@/lib/event-occurrences'
+import { repeatLabel } from '@/lib/recurrence'
 
 import styles from './life.module.css'
 import { MediaPanel } from './MediaPanel'
@@ -22,7 +26,7 @@ const isPerson = (person: number | Person): person is Person => typeof person ==
 const isCommunity = (community: number | Community): community is Community =>
   typeof community === 'object'
 
-export function PastoralDetail({ pastoral }: { pastoral: Pastoral }) {
+export function PastoralDetail({ pastoral, events = [] }: { pastoral: Pastoral; events?: EventOccurrence[] }) {
   const coordinators = pastoral.coordinators?.filter(isPerson) ?? []
   const communities = pastoral.communities?.filter(isCommunity) ?? []
   const meetings = pastoral.meetingInfo ?? []
@@ -142,6 +146,24 @@ export function PastoralDetail({ pastoral }: { pastoral: Pastoral }) {
               <p>Dias, horários e locais a confirmar com a secretaria.</p>
             )}
           </section>
+          {events.length > 0 ? (
+            <section>
+              <h3>Na agenda</h3>
+              <ul className={styles.meetingList}>
+                {events.map((event) => (
+                  <li key={event.id}>
+                    <strong>
+                      <Link href={eventHref(event)}>{event.title}</Link>
+                    </strong>
+                    <span>
+                      {repeatLabel(event) ? `${repeatLabel(event)} · próxima: ` : ''}
+                      {fullEventDate(event.startsAt)}, {formatParishTime(event.startsAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {pastoral.requirements ? (
             <section>
               <h3>Requisitos</h3>

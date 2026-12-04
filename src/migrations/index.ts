@@ -3,6 +3,7 @@ import * as migration_20261111_022624_media_blur_and_object_key from './20261111
 import * as migration_20261111_035810_cms_simplification from './20261111_035810_cms_simplification';
 import * as migration_20261204_012642_highlights_banner_type from './20261204_012642_highlights_banner_type';
 import * as migration_20261204_024337_events_category from './20261204_024337_events_category';
+import * as migration_20261204_042930_events_recurrence from './20261204_042930_events_recurrence';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261204_024337_events_category.up,
     down: migration_20261204_024337_events_category.down,
-    name: '20261204_024337_events_category'
+    name: '20261204_024337_events_category',
+  },
+  {
+    up: migration_20261204_042930_events_recurrence.up,
+    down: migration_20261204_042930_events_recurrence.down,
+    name: '20261204_042930_events_recurrence'
   },
 ];

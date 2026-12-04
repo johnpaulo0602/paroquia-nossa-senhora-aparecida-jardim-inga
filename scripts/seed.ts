@@ -17,6 +17,7 @@ import type {
 
 import type { Post } from '../src/payload-types'
 import config from '../src/payload.config'
+import { seriesBounds } from '../src/lib/recurrence'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PROTOTYPE = path.join(ROOT, 'docs', 'prototipo')
@@ -800,8 +801,9 @@ async function seedEvents(payload: Payload, communityIds: Map<string, number>) {
     {
       slug: 'encontro-de-formacao-2026-11-15',
       title: 'Encontro de formação',
-      startsAt: '2026-11-15T09:00:00-03:00',
-      endsAt: '2026-11-15T11:00:00-03:00',
+      startDate: '2026-11-15',
+      startTime: '09:00',
+      endTime: '11:00',
       community: 'matriz',
       description:
         'Exemplo de evento para demonstrar como uma formação seria apresentada no portal. Programação, responsáveis e inscrições serão definidos pela equipe em eventos reais.',
@@ -809,8 +811,9 @@ async function seedEvents(payload: Payload, communityIds: Map<string, number>) {
     {
       slug: 'encontro-da-comunidade-2026-11-21',
       title: 'Encontro da comunidade',
-      startsAt: '2026-11-21T16:00:00-03:00',
-      endsAt: '2026-11-21T18:00:00-03:00',
+      startDate: '2026-11-21',
+      startTime: '16:00',
+      endTime: '18:00',
       community: 'sao-pedro-e-sao-paulo',
       description:
         'Exemplo de encontro comunitário. Esta página demonstra os campos de data, local e orientações; não corresponde a uma atividade confirmada.',
@@ -818,8 +821,10 @@ async function seedEvents(payload: Payload, communityIds: Map<string, number>) {
     {
       slug: 'reuniao-pastoral-2026-11-28',
       title: 'Reunião pastoral',
-      startsAt: '2026-11-28T14:00:00-03:00',
-      endsAt: '2026-11-28T16:00:00-03:00',
+      startDate: '2026-11-28',
+      startTime: '14:00',
+      endTime: '16:00',
+      repeat: 'weekly',
       community: 'nossa-senhora-de-fatima',
       description:
         'Encontro de exemplo para mostrar a agenda por comunidade. Procure a secretaria para saber das reuniões desta pastoral.',
@@ -835,8 +840,12 @@ async function seedEvents(payload: Payload, communityIds: Map<string, number>) {
       generateSlug: false,
       summary: 'Encontro de exemplo para mostrar a organização da agenda por comunidade.',
       body: richText(event.description),
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
+      startDate: event.startDate,
+      startTime: event.startTime,
+      endTime: event.endTime,
+      repeat: 'repeat' in event ? event.repeat : 'none',
+      // Derived again by the collection hook; the type asks for them up front.
+      ...seriesBounds(event)!,
       community: communityIds.get(event.community)!,
       locationText: communityName,
       participationInfo: richText(

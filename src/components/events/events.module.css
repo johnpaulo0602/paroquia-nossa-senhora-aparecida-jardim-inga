@@ -88,6 +88,17 @@
   font-weight: 600;
 }
 
+.upcomingDates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+}
+
+.upcomingDates li + li {
+  margin-top: 6px;
+}
+
 .factsHelp {
   color: var(--muted);
   font-size: var(--text-sm);
