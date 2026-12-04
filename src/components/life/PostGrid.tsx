@@ -12,8 +12,8 @@ type PostGridProps = {
 
 export function PostGrid({
   posts,
-  emptyTitle = 'Nenhuma reflexão publicada',
-  emptyText = 'Novos textos serão apresentados aqui após a publicação pela equipe paroquial.',
+  emptyTitle = 'Ainda não há reflexões publicadas',
+  emptyText = 'Enquanto isso, acompanhe as notícias e os artigos da paróquia em Comunicação.',
 }: PostGridProps) {
   if (posts.length === 0) {
     return (
