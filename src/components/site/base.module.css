@@ -141,6 +141,10 @@ a.textLinkOnDark:hover {
   vertical-align: 0;
 }
 
+.tile40 {
+  --tile-size: 40px;
+}
+
 .tile44 {
   --tile-size: 44px;
 }

@@ -51,7 +51,7 @@ test('apresenta 404 para conteúdo inexistente', async ({ page }) => {
   const response = await page.goto('/comunicacao/conteudo-inexistente')
 
   expect(response?.status()).toBe(404)
-  await expect(page.getByText('Não foi possível encontrar este conteúdo.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Esta notícia saiu dos registros de São Pedro.' })).toBeVisible()
 })
 
 test('exporta arquivo ICS válido para evento público', async ({ request }) => {
