@@ -533,6 +533,21 @@ a.tableName:hover {
   white-space: nowrap;
 }
 
+/* A monthly time ("07h00" over "1º do mês") stacks, so the column stays narrow. */
+.pill:has(.pillTag) {
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 3px 10px;
+  line-height: 1.15;
+}
+
+.pillTag {
+  color: var(--navy-600);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
 .pill[data-sunday] {
   background: var(--blue-100);
 }

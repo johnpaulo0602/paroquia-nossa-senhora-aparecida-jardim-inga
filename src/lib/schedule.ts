@@ -28,6 +28,8 @@ export type CelebrationRule = {
   celebrationType?: CelebrationType | null
   community: Relation
   weekday: string
+  /** 'every' (or empty) for every week; 'first'…'fourth' or 'last' for once a month. */
+  monthWeek?: string | null
   time: string
   endTime?: string | null
   validFrom?: string | null
@@ -95,6 +97,41 @@ export const ruleValidOn = (rule: CelebrationRule, date: string) =>
   (!rule.validFrom || dateOnly(rule.validFrom) <= date) &&
   (!rule.validTo || dateOnly(rule.validTo) >= date)
 
+const monthWeeks = ['first', 'second', 'third', 'fourth'] as const
+
+/** The rule repeats once a month (its weekday in one week of the month), not every week. */
+export const isMonthly = (rule: Pick<CelebrationRule, 'monthWeek'>) =>
+  rule.monthWeek === 'last' || monthWeeks.includes(rule.monthWeek as (typeof monthWeeks)[number])
+
+/** The rule takes place on this date: its weekday and, for a monthly rule, its week of the month. */
+export const ruleFallsOn = (rule: Pick<CelebrationRule, 'weekday' | 'monthWeek'>, date: string) => {
+  if (rule.weekday !== weekdays[weekdayOf(date)]) return false
+  if (rule.monthWeek === 'last') return addDays(date, 7).slice(0, 7) !== date.slice(0, 7)
+  const week = monthWeeks.indexOf(rule.monthWeek as (typeof monthWeeks)[number])
+  return week < 0 || Math.ceil(Number(date.slice(8, 10)) / 7) === week + 1
+}
+
+const ordinalWords = { first: 'primeiro', second: 'segundo', third: 'terceiro', fourth: 'quarto', last: 'último' } as const
+const ordinalShort = { first: '1º', second: '2º', third: '3º', fourth: '4º', last: 'último' } as const
+const feminine = (word: string) => word.replace(/o$/, 'a')
+
+/** "todo sábado", or "todo primeiro sábado do mês" / "toda última sexta do mês" for a monthly rule. */
+export const everyRule = (rule: Pick<CelebrationRule, 'weekday' | 'monthWeek'>) => {
+  const index = weekdays.indexOf(rule.weekday as (typeof weekdays)[number])
+  if (!isMonthly(rule)) return everyWeekday(index)
+  const masculine = index === 0 || index === 6
+  const ordinal = ordinalWords[rule.monthWeek as keyof typeof ordinalWords]
+  return `${masculine ? 'todo' : 'toda'} ${masculine ? ordinal : feminine(ordinal)} ${weekdayWords[index]} do mês`
+}
+
+/** Short tag for a monthly rule on the weekly grid ("1º do mês", "último do mês"), else null. */
+export const monthWeekTag = (rule: Pick<CelebrationRule, 'weekday' | 'monthWeek'>) => {
+  if (!isMonthly(rule)) return null
+  const masculine = rule.weekday === 'sunday' || rule.weekday === 'saturday'
+  const short = ordinalShort[rule.monthWeek as keyof typeof ordinalShort]
+  return `${masculine ? short : short.replace('º', 'ª').replace(/o$/, 'a')} do mês`
+}
+
 const minutes = (time: string) => {
   const [hour, minute] = time.split(':').map(Number)
   return hour * 60 + minute
@@ -121,10 +158,9 @@ export function getCelebrationsForDay(
   }: { rules: CelebrationRule[]; exceptions: CelebrationException[]; type?: CelebrationType | null },
 ): DayCelebration[] {
   const daily = exceptions.filter((exception) => dateOnly(exception.date) === date)
-  const weekday = weekdays[weekdayOf(date)]
 
   const regular = rules
-    .filter((rule) => rule.weekday === weekday && ruleValidOn(rule, date))
+    .filter((rule) => ruleFallsOn(rule, date) && ruleValidOn(rule, date))
     .filter((rule) => matchesType(rule.celebrationType || 'other', type))
     .map((rule): DayCelebration => {
       const own = daily.filter(
@@ -253,12 +289,22 @@ export const countLabel = (count: number, type: CelebrationType) => {
 
 // ── Week ─────────────────────────────────────────────────────────────────────
 
-export type WeeklySlot = { rule: CelebrationRule; time: string; endTime: string | null }
+export type WeeklySlot = {
+  rule: CelebrationRule
+  time: string
+  endTime: string | null
+  /** "1º do mês" for a monthly rule, else null. */
+  tag: string | null
+}
+
+/** "07h00", or "07h00 (1º do mês)" for a monthly slot. */
+const slotTime = (slot: WeeklySlot, time: string) => (slot.tag ? `${time} (${slot.tag})` : time)
 
 /**
  * The regular weekly schedule, community by community: for each weekday (0 = Sunday), the
  * rules valid on the next date that falls on it, counting from `from`. Exceptions are left out
- * on purpose: the week shows what holds every week.
+ * on purpose: the week shows what holds every week. A monthly rule is listed on its weekday
+ * with a `tag` ("1º do mês"), so it stays visible in weeks it doesn't fall on.
  */
 export function weeklySchedule(
   rules: CelebrationRule[],
@@ -273,7 +319,7 @@ export function weeklySchedule(
       if (!matchesType(rule.celebrationType || 'other', type)) continue
       const key = String(relationID(rule.community))
       const week = byCommunity.get(key) ?? Array.from({ length: 7 }, () => [] as WeeklySlot[])
-      week[index].push({ rule, time: rule.time, endTime: rule.endTime ?? null })
+      week[index].push({ rule, time: rule.time, endTime: rule.endTime ?? null, tag: monthWeekTag(rule) })
       byCommunity.set(key, week)
     }
   }
@@ -286,7 +332,7 @@ export function weeklySummary(week: WeeklySlot[][] | undefined) {
   if (!week) return null
   const parts = week.flatMap((slots, index) => {
     if (!slots.length) return []
-    const times = slots.map((slot) => formatTimeRange(slot.time, slot.endTime))
+    const times = slots.map((slot) => slotTime(slot, formatTimeRange(slot.time, slot.endTime)))
     const joined = times.length > 1 ? `${times.slice(0, -1).join(', ')} e ${times.at(-1)}` : times[0]
     return [`${weekdayShort[index]} ${joined}`]
   })
@@ -302,7 +348,7 @@ export function compactWeeklySummary(week: WeeklySlot[][] | undefined) {
   const groups: { days: number[]; times: string }[] = []
   week.forEach((slots, index) => {
     if (!slots.length) return
-    const list = slots.map((slot) => formatTime(slot.time))
+    const list = slots.map((slot) => slotTime(slot, formatTime(slot.time)))
     const times = list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list.at(-1)}` : list[0]
     const group = groups.find((item) => item.times === times)
     if (group) group.days.push(index)
@@ -319,6 +365,17 @@ export function compactWeeklySummary(week: WeeklySlot[][] | undefined) {
 }
 
 // ── Day of the week for old links ────────────────────────────────────────────
+
+/** The first date from `from` (inclusive) the rule falls on (its week of the month, if monthly). */
+export const nextDateForRule = (from: string, rule: Pick<CelebrationRule, 'weekday' | 'monthWeek'>) => {
+  const first = nextDateOnWeekday(from, rule.weekday)
+  if (!first) return null
+  for (let week = 0; week < 6; week++) {
+    const date = addDays(first, week * 7)
+    if (ruleFallsOn(rule, date)) return date
+  }
+  return null
+}
 
 /** The first date from `from` (inclusive) that falls on `weekday` ("sunday"…). */
 export const nextDateOnWeekday = (from: string, weekday: string) => {

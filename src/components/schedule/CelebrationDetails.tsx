@@ -2,12 +2,11 @@ import { Icon } from '@/components/site/Icon'
 import { phoneHref } from '@/components/institutional/utils'
 import { dayAndMonth } from '@/lib/agenda'
 import {
-  everyWeekday,
+  everyRule,
   formatTime,
   formatTimeRange,
+  isMonthly,
   longDate,
-  weekdays,
-  type CelebrationRule,
   type DayCelebration,
 } from '@/lib/schedule'
 import { communityLocation, contactPhone, directionsURL, mapEmbedURL, type FoundCelebration } from '@/lib/schedule-data'
@@ -19,19 +18,17 @@ import { celebrationName, celebrationTags } from './labels'
 import { ShareAction } from './ShareAction'
 import styles from './schedule.module.css'
 
-const weekdayIndex = (rule: CelebrationRule) => weekdays.indexOf(rule.weekday as (typeof weekdays)[number])
-
 /** The line under the title: how this date relates to the weekly rule. */
 function subtitle(found: FoundCelebration, today: string) {
   if (found.mode === 'week') {
     const { rule } = found
     if (rule.validFrom && rule.validFrom.slice(0, 10) > today) return `A partir de ${dayAndMonth(rule.validFrom.slice(0, 10))}`
     if (rule.validTo) return `Até ${dayAndMonth(rule.validTo.slice(0, 10))}`
-    return 'Vale toda semana'
+    return isMonthly(rule) ? `Vale ${everyRule(rule)}` : 'Vale toda semana'
   }
   const { item, rule } = found
   if (item.status === 'extra' || !rule) return 'Celebração só neste dia'
-  const every = everyWeekday(weekdayIndex(rule))
+  const every = everyRule(rule)
   if (item.status === 'regular') return `Também ${every} neste horário`
   return `Normalmente ${every}, às ${formatTime(rule.time)}`
 }
@@ -61,7 +58,7 @@ export function CelebrationDetails({
   const weeklyRule = found.mode === 'week' ? found.rule : null
   const name = item ? celebrationName(item) : celebrationName({ title: weeklyRule!.title, celebrationType: weeklyRule!.celebrationType || 'other' })
   const time = item ? formatTimeRange(item.time, item.endTime) : formatTimeRange(weeklyRule!.time, weeklyRule!.endTime)
-  const when = item ? longDate(item.date) : everyWeekday(weekdayIndex(weeklyRule!))
+  const when = item ? longDate(item.date) : everyRule(weeklyRule!)
   const tags = item ? celebrationTags(item) : []
   const directions = directionsURL(community)
   const embed = mapEmbedURL(community)
@@ -69,7 +66,8 @@ export function CelebrationDetails({
   const notes = (item?.celebration ?? rule)?.notes?.trim()
   const reason = item?.reason
   const shareText = `${name} · ${time}, ${when} · ${communityLocation(community)}`
-  const weekly = rule ? everyWeekday(weekdayIndex(rule)) : null
+  const weekly = rule ? everyRule(rule) : null
+  const repeatLabel = rule && isMonthly(rule) ? 'Todo mês' : 'Toda semana'
   const singleICS = item && item.status !== 'cancelled' ? celebrationICSHref(item.id, item.date) : null
   const weeklyICS = rule ? celebrationICSHref(String(rule.id), null) : null
   const onlyICS = singleICS ?? weeklyICS
@@ -152,7 +150,7 @@ export function CelebrationDetails({
               </a>
               <a download href={weeklyICS}>
                 <Icon name="calendar-days" />
-                Toda semana ({weekly})
+                {repeatLabel} ({weekly})
               </a>
             </div>
           </details>
@@ -161,7 +159,7 @@ export function CelebrationDetails({
             <Icon name="calendar-plus" />
             <span className={styles.actionText}>
               <strong>Adicionar ao calendário</strong>
-              <span>{singleICS ? 'Só esta celebração' : `Toda semana (${weekly})`}</span>
+              <span>{singleICS ? 'Só esta celebração' : `${repeatLabel} (${weekly})`}</span>
             </span>
           </a>
         ) : null}
