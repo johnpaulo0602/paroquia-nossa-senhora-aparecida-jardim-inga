@@ -239,10 +239,10 @@ export default async function SchedulePage({ searchParams }: { searchParams: Sea
                 <li key={item.value}>
                   <Link
                     aria-current={day === item.value ? 'true' : undefined}
-                    aria-label={item.label}
                     href={filterHref({ dia: item.value })}
                   >
                     {weekdayShort[item.value]}
+                    <span className="sr-only"> ({item.label})</span>
                   </Link>
                 </li>
               ))}

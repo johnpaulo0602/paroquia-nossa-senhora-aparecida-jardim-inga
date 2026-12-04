@@ -1,0 +1,45 @@
+version: 2
+
+# Os PRs vão para homolog, como qualquer outra mudança (GITFLOW.md).
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: homolog
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # Os pacotes do Payload têm versão fixa e precisam subir juntos.
+      payload:
+        patterns: ['payload', '@payloadcms/*']
+      next-react:
+        patterns: ['next', 'eslint-config-next', 'react', 'react-dom', '@types/react', '@types/react-dom']
+      aws-sdk:
+        patterns: ['@aws-sdk/*']
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: homolog
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: homolog
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(docker)

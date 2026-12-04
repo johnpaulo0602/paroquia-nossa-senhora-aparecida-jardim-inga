@@ -3,7 +3,6 @@ import { expect } from '@playwright/test'
 
 export interface LoginOptions {
   page: Page
-  serverURL?: string
   user: {
     email: string
     password: string
@@ -13,19 +12,17 @@ export interface LoginOptions {
 /**
  * Logs the user into the admin panel via the login page.
  */
-export async function login({
-  page,
-  serverURL = 'http://localhost:3000',
-  user,
-}: LoginOptions): Promise<void> {
-  await page.goto(`${serverURL}/admin/login`)
+export async function login({ page, user }: LoginOptions): Promise<void> {
+  // Caminhos relativos: usam o baseURL do playwright.config.ts (porta em E2E_PORT).
+  await page.goto('/admin/login')
 
   await page.fill('#field-email', user.email)
   await page.fill('#field-password', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}/admin`)
+  await page.waitForURL(/\/admin\/?$/)
 
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
+  // O admin está em português (i18n pt no payload.config.ts).
+  const dashboardArtifact = page.locator('span[title="Painel de Controle"]')
   await expect(dashboardArtifact).toBeVisible()
 }

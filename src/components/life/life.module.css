@@ -1194,6 +1194,10 @@
   .birthdays select {
     width: 100%;
   }
+
+  .birthdaySelect {
+    display: block;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,0 +1,122 @@
+name: Release
+
+# Tags e releases automáticas, sempre depois de um deploy bem-sucedido na Vercel:
+#
+#   deploy de preview de `homolog` concluído → tag vX.Y.Z-rc.N + pré-release (release candidate)
+#   deploy de produção de `main` concluído   → tag vX.Y.Z      + release final, e `homolog` volta a
+#                                               ficar igual a `main` (fast-forward)
+#
+# A versão sai dos Conventional Commits desde a última tag final (scripts/release.mjs).
+# Fallback manual: Actions → Release → Run workflow, na branch `homolog` (RC) ou `main` (final).
+#
+# O evento deployment_status só dispara com este arquivo na branch padrão (`main`).
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag e release
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Decidir o canal
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+        run: |
+          git fetch origin main homolog
+          on_branch() { git merge-base --is-ancestor "$1" "origin/$2"; }
+
+          if [ "$EVENT" = workflow_dispatch ]; then
+            sha=$(git rev-parse "origin/$REF_NAME")
+            case "$REF_NAME" in
+              main) channel=final ;;
+              homolog) channel=rc ;;
+              *) echo "::error::Rode na branch main (release final) ou homolog (release candidate)."; exit 1 ;;
+            esac
+          else
+            sha=$DEPLOY_SHA
+            channel=
+            # Produção: só commits que estão em main.
+            if [[ "$DEPLOY_ENV" == Production* ]] && on_branch "$sha" main; then
+              channel=final
+            # Preview: só o que já entrou em homolog e ainda não foi para main.
+            elif [[ "$DEPLOY_ENV" == Preview* ]] && on_branch "$sha" homolog && ! on_branch "$sha" main; then
+              channel=rc
+            fi
+          fi
+
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "Deploy: ${DEPLOY_ENV:-manual} · commit $sha · canal: ${channel:-nenhum}"
+
+      - uses: actions/setup-node@v7
+        if: steps.target.outputs.channel != ''
+        with:
+          node-version: '24'
+
+      - name: Calcular versão e notas
+        id: version
+        if: steps.target.outputs.channel != ''
+        run: >-
+          node scripts/release.mjs
+          --channel "${{ steps.target.outputs.channel }}"
+          --sha "${{ steps.target.outputs.sha }}"
+          --notes release-notes.md
+
+      - name: Criar tag e release
+        if: steps.version.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ steps.target.outputs.sha }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$TAG" -m "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease --latest=false); else flags+=(--latest); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md "${flags[@]}"
+
+          {
+            echo "### Publicado: [$TAG](${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG)"
+            echo
+            cat release-notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Passo final do GITFLOW.md: homolog = main, para o merge commit da release existir lá.
+      - name: Sincronizar homolog com main
+        if: steps.version.outputs.skip == 'false' && steps.target.outputs.channel == 'final'
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          if ! git merge-base --is-ancestor origin/homolog "$SHA"; then
+            msg="homolog recebeu PRs depois da release. Rode: git checkout homolog && git merge origin/main && git push"
+            echo "::warning::$msg"; echo "> ⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if ! git push origin "$SHA:refs/heads/homolog"; then
+            msg="Não foi possível atualizar homolog (proteção da branch?). Rode: git checkout homolog && git merge --ff-only origin/main && git push"
+            echo "::warning::$msg"; echo "> ⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"
+          fi

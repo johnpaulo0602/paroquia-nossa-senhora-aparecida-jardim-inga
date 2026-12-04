@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/site/Icon'
+import { SelectField } from '@/components/site/SelectField'
 import { agendaHref, monthTitle, type AgendaState } from '@/lib/agenda'
 import { eventCategories, eventCategory } from '@/lib/event-categories'
 import type { Community } from '@/payload-types'
@@ -68,27 +69,31 @@ export function AgendaFilters({ state, communities }: { state: AgendaState; comm
           <label className={styles.fieldLabel} htmlFor="agenda-filtro-comunidade">
             Comunidade
           </label>
-          <select className={styles.select} defaultValue={state.community ?? ''} id="agenda-filtro-comunidade" name="comunidade">
-            <option value="">Todas as comunidades</option>
-            {communities.map((community) => (
-              <option key={community.id} value={community.slug ?? ''}>
-                {community.name}
-              </option>
-            ))}
-          </select>
+          <SelectField>
+            <select className={styles.select} defaultValue={state.community ?? ''} id="agenda-filtro-comunidade" name="comunidade">
+              <option value="">Todas as comunidades</option>
+              {communities.map((community) => (
+                <option key={community.id} value={community.slug ?? ''}>
+                  {community.name}
+                </option>
+              ))}
+            </select>
+          </SelectField>
         </div>
         <div className={`${styles.field} ${styles.fieldNarrow}`}>
           <label className={styles.fieldLabel} htmlFor="agenda-filtro-tipo">
             Tipo
           </label>
-          <select className={styles.select} defaultValue={state.category ?? ''} id="agenda-filtro-tipo" name="tipo">
-            <option value="">Todos</option>
-            {eventCategories.map((category) => (
-              <option key={category.value} value={category.value}>
-                {category.label}
-              </option>
-            ))}
-          </select>
+          <SelectField>
+            <select className={styles.select} defaultValue={state.category ?? ''} id="agenda-filtro-tipo" name="tipo">
+              <option value="">Todos</option>
+              {eventCategories.map((category) => (
+                <option key={category.value} value={category.value}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
+          </SelectField>
         </div>
         <MassesSwitch checked={state.masses} />
         <button className={`button-secondary ${styles.applyButton}`} type="submit">

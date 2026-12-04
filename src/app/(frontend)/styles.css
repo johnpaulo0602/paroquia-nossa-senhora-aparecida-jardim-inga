@@ -105,6 +105,8 @@ img {
 }
 
 .chips a {
+  /* Contém textos .sr-only: sem isso eles escapam da faixa rolável e alargam a página. */
+  position: relative;
   display: inline-flex;
   min-height: var(--target-min);
   align-items: center;

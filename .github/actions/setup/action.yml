@@ -1,0 +1,19 @@
+name: Setup
+description: Instala o Node com cache do npm e as dependências do projeto (npm ci).
+
+inputs:
+  node-version:
+    description: Versão do Node.js
+    default: '24'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Instalar dependências
+      shell: bash
+      run: npm ci --no-audit --no-fund

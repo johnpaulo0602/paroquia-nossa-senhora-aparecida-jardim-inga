@@ -133,7 +133,6 @@
   padding: 0 var(--space-3);
   color: var(--ink);
   font-size: var(--text-sm);
-  cursor: pointer;
 }
 
 .select:focus-visible {

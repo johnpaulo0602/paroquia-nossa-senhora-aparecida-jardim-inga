@@ -2,6 +2,8 @@
 
 import { useCallback } from 'react'
 
+import { SelectField } from '@/components/site/SelectField'
+
 import styles from './forms.module.css'
 import { Consent, Field, Honeypot, Submit, Success } from './parts'
 import { text, useSiteForm } from './useSiteForm'
@@ -154,14 +156,16 @@ export function SacramentRequestForm({ type, communities }: SacramentRequestForm
         </Field>
         {communities.length > 0 && (
           <Field id="sacrament-community" label="Igreja ou comunidade" optional>
-            <select defaultValue="" id="sacrament-community" name="community">
-              <option value="">Ainda não sei</option>
-              {communities.map((community) => (
-                <option key={community.id} value={community.id}>
-                  {community.name}
-                </option>
-              ))}
-            </select>
+            <SelectField>
+              <select defaultValue="" id="sacrament-community" name="community">
+                <option value="">Ainda não sei</option>
+                {communities.map((community) => (
+                  <option key={community.id} value={community.id}>
+                    {community.name}
+                  </option>
+                ))}
+              </select>
+            </SelectField>
           </Field>
         )}
       </div>

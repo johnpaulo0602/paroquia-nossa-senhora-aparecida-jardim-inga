@@ -9,5 +9,18 @@ export default defineConfig({
     fileParallelism: false,
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // Só com --coverage (npm run test:coverage). O lcov vai para o SonarQube Cloud.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      reportsDirectory: './coverage',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/migrations/**',
+        'src/payload-types.ts',
+        'src/payload-generated-schema.ts',
+        'src/app/(payload)/**',
+      ],
+    },
   },
 })

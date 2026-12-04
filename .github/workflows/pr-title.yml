@@ -1,0 +1,41 @@
+name: Título do PR
+
+# PRs para homolog entram com squash: o título vira o commit e decide a próxima versão
+# (feat → minor, fix → patch, feat! → major). Por isso ele precisa seguir Conventional Commits.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+    branches: [homolog, main]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-commit:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Não faz checkout do código do PR: só lê o título, então pull_request_target é seguro aqui.
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Tipos do GITFLOW.md, mais `release` para o PR homolog → main ("release: v1.3.0").
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            chore
+            ci
+            build
+            style
+            ui
+            revert
+            release
+          requireScope: false
+          subjectPattern: ^\S.*$
+          subjectPatternError: 'Escreva um resumo depois de "tipo(escopo): ".'

@@ -1,0 +1,58 @@
+name: Lint
+
+# Roda nos PRs (antes do merge) e nos pushes em homolog/main (depois do merge).
+on:
+  pull_request:
+    branches: [homolog, main]
+  push:
+    branches: [homolog, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_OPTIONS: --no-deprecation
+
+jobs:
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run lint
+
+  typecheck:
+    name: TypeScript e tipos do Payload
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Valores fictícios: só para carregar a config do Payload, nada conecta.
+      PAYLOAD_SECRET: ci-only-secret
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      # Com bucket definido o plugin S3 acrescenta o campo _objectKey em Media, como em produção.
+      MEDIA_BUCKET: uploads
+      AWS_ENDPOINT_URL_S3: https://example.invalid
+      AWS_ACCESS_KEY_ID: ci
+      AWS_SECRET_ACCESS_KEY: ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: tsc --noEmit
+        run: npx tsc --noEmit
+
+      - name: payload-types.ts e importMap sincronizados com o schema
+        run: |
+          npm run generate:types
+          npm run generate:importmap
+          if ! git diff --exit-code -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'; then
+            echo "::error::Rode 'npm run generate:types' e 'npm run generate:importmap' e faça commit do resultado."
+            exit 1
+          fi
