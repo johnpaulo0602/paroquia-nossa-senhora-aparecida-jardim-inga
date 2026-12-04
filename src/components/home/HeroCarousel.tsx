@@ -20,7 +20,7 @@ type HeroCarouselProps = {
   label?: string
   /** The page's h1 while ready-made art is showing (its text is part of the image). */
   heading?: string
-  /** Rotate the slides on their own, with a stop/start control (WAI-APG carousel pattern). */
+  /** Rotate the slides on their own, holding while the pointer or the focus is on the carousel. */
   autoPlay?: boolean
 }
 
@@ -87,7 +87,15 @@ function ArtBanner({ slide, eager }: { slide: ArtSlide; eager: boolean }) {
   )
 }
 
-function PhotoBanner({ slide, eager, active }: { slide: PhotoSlide; eager: boolean; active: boolean }) {
+function PhotoBanner({
+  slide,
+  eager,
+  active,
+}: {
+  slide: PhotoSlide
+  eager: boolean
+  active: boolean
+}) {
   // The active photo slide carries the page's only h1; hidden slides keep an h2.
   const Title = active ? 'h1' : 'h2'
   return (
@@ -136,24 +144,18 @@ export function HeroCarousel({
   const total = slides.length
   const canRotate = autoPlay && total > 1
 
-  // Rotation follows the WAI-APG carousel pattern: `rotating` mirrors the stop/start control,
-  // focus or hover over the carousel holds the timer, and asking to play overrides both. Until
-  // the user chooses, the slides rotate on their own — except under prefers-reduced-motion,
-  // since rotation is motion.
-  const [rotationChoice, setRotationChoice] = useState<boolean | null>(null)
+  // The slides rotate on their own and hold while the pointer rests on the carousel or the
+  // keyboard focus is inside it, as automatic carousels usually do. There is no stop control;
+  // under prefers-reduced-motion the slides don't rotate at all, since rotation is motion.
   const prefersReducedMotion = usePrefersReducedMotion()
-  const rotating = rotationChoice ?? (canRotate && !prefersReducedMotion)
+  const rotating = canRotate && !prefersReducedMotion
   const [focusWithin, setFocusWithin] = useState(false)
   const hasHover = useRef(false)
-  const userAskedToPlay = useRef(false)
-  const rotationButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!rotating || total < 2) return
     const timer = window.setInterval(() => {
-      if ((!focusWithin && !hasHover.current) || userAskedToPlay.current) {
-        setActiveIndex((index) => (index + 1) % total)
-      }
+      if (!focusWithin && !hasHover.current) setActiveIndex((index) => (index + 1) % total)
     }, AUTOPLAY_INTERVAL_MS)
     return () => window.clearInterval(timer)
   }, [rotating, focusWithin, total])
@@ -161,10 +163,6 @@ export function HeroCarousel({
   if (!active) return null
 
   const selectSlide = (index: number) => setActiveIndex((index + total) % total)
-  const toggleRotation = () => {
-    userAskedToPlay.current = !rotating
-    setRotationChoice(!rotating)
-  }
 
   return (
     <section
@@ -182,24 +180,10 @@ export function HeroCarousel({
       onMouseOut={() => {
         hasHover.current = false
       }}
-      onMouseOver={(event) => {
-        // Hovering the stop/start control doesn't hold the rotation: the pointer may rest on
-        // it right after the user asked for the slides to play.
-        hasHover.current = !rotationButtonRef.current?.contains(event.target as Node)
+      onMouseOver={() => {
+        hasHover.current = true
       }}
     >
-      {/* First in the tab order, so the rotation can be stopped before reaching the slides. */}
-      {canRotate && (
-        <button
-          aria-label={rotating ? 'Pausar rotação automática' : 'Iniciar rotação automática'}
-          className={`button-secondary ${styles.rotation}`}
-          onClick={toggleRotation}
-          ref={rotationButtonRef}
-          type="button"
-        >
-          <Icon name={rotating ? 'pause' : 'play'} />
-        </button>
-      )}
       {active.kind === 'art' && <h1 className="sr-only">{heading}</h1>}
       {/* Every slide sits in the same grid cell, so the height never jumps between slides. */}
       <div className={styles.track}>
@@ -227,7 +211,7 @@ export function HeroCarousel({
         })}
       </div>
       {total > 1 && (
-        <div className={`${styles.controls} ${canRotate ? styles.controlsWithRotation : ''}`}>
+        <div className={styles.controls}>
           <div aria-label="Escolher destaque" className={styles.dots} role="group">
             {slides.map((slide, index) => (
               <button
