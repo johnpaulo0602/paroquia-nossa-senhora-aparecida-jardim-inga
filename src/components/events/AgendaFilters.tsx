@@ -68,27 +68,33 @@ export function AgendaFilters({ state, communities }: { state: AgendaState; comm
           <label className={styles.fieldLabel} htmlFor="agenda-filtro-comunidade">
             Comunidade
           </label>
-          <select className={styles.select} defaultValue={state.community ?? ''} id="agenda-filtro-comunidade" name="comunidade">
-            <option value="">Todas as comunidades</option>
-            {communities.map((community) => (
-              <option key={community.id} value={community.slug ?? ''}>
-                {community.name}
-              </option>
-            ))}
-          </select>
+          <span className={styles.selectWrap}>
+            <select className={styles.select} defaultValue={state.community ?? ''} id="agenda-filtro-comunidade" name="comunidade">
+              <option value="">Todas as comunidades</option>
+              {communities.map((community) => (
+                <option key={community.id} value={community.slug ?? ''}>
+                  {community.name}
+                </option>
+              ))}
+            </select>
+            <Icon name="chevron-down" />
+          </span>
         </div>
         <div className={`${styles.field} ${styles.fieldNarrow}`}>
           <label className={styles.fieldLabel} htmlFor="agenda-filtro-tipo">
             Tipo
           </label>
-          <select className={styles.select} defaultValue={state.category ?? ''} id="agenda-filtro-tipo" name="tipo">
-            <option value="">Todos</option>
-            {eventCategories.map((category) => (
-              <option key={category.value} value={category.value}>
-                {category.label}
-              </option>
-            ))}
-          </select>
+          <span className={styles.selectWrap}>
+            <select className={styles.select} defaultValue={state.category ?? ''} id="agenda-filtro-tipo" name="tipo">
+              <option value="">Todos</option>
+              {eventCategories.map((category) => (
+                <option key={category.value} value={category.value}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
+            <Icon name="chevron-down" />
+          </span>
         </div>
         <MassesSwitch checked={state.masses} />
         <button className={`button-secondary ${styles.applyButton}`} type="submit">

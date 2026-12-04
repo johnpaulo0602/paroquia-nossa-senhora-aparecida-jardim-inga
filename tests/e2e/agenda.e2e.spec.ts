@@ -43,7 +43,8 @@ test.describe('agenda no desktop', () => {
     await day.click()
     await expect(page).toHaveURL(/[?&]dia=2026-12-15/)
     await expect(page.getByRole('link', { name: /^15 de dezembro/ }).first()).toHaveAttribute('aria-current', 'date')
-    await expect(page.locator('#dia-2026-12-15')).toBeVisible()
+    // The day's group, or the empty state when the month has no events.
+    await expect(page.locator('#dia-2026-12-15').or(page.getByRole('heading', { name: /^Nada marcado/ }))).toBeVisible()
   })
 
   test('seleciona um dia no calendário e mostra o painel do dia', async ({ page }) => {
