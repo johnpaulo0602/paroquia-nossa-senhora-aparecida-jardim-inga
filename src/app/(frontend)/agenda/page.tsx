@@ -1,200 +1,316 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import type { Where } from 'payload'
+import { permanentRedirect } from 'next/navigation'
 
-import { EventCalendar } from '@/components/events/EventCalendar'
-import { EventCard } from '@/components/events/EventCard'
-import { currentMonth, monthLabel, shiftMonth } from '@/components/events/content'
-import { PageHeader } from '@/components/site/PageHeader'
-import { RichText } from '@/components/site/RichText'
-import { activeDuring, getCMS } from '@/lib/payload'
-
-import styles from '@/components/events/events.module.css'
+import { AgendaEmpty } from '@/components/events/AgendaEmpty'
+import { AgendaEnhancer } from '@/components/events/AgendaEnhancer'
+import { ActiveFilters, AgendaFilters, AgendaMobileBar, FilterSheetForm } from '@/components/events/AgendaFilters'
+import { DayGroup, dayAnchor } from '@/components/events/DayGroup'
+import { EventRow } from '@/components/events/EventRow'
+import { FilterSheet } from '@/components/events/FilterSheet'
+import { MiniCalendar } from '@/components/events/MiniCalendar'
+import { MonthGrid } from '@/components/events/MonthGrid'
+import { WeekStrip } from '@/components/events/WeekStrip'
 import { Icon } from '@/components/site/Icon'
+import { RichText } from '@/components/site/RichText'
+import {
+  activeFilterCount,
+  addDays,
+  agendaHref,
+  currentMonthKey,
+  dayHeading,
+  monthName,
+  monthTitle,
+  parseAgendaQuery,
+  relativeDay,
+  shiftMonthKey,
+  weekOf,
+} from '@/lib/agenda'
+import { AGENDA_PAGE_SIZE, loadAgenda, type AgendaData } from '@/lib/agenda-data'
+import { getCMS } from '@/lib/payload'
+
+import styles from '@/components/events/agenda.module.css'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Agenda paroquial',
-  description: 'Próximos encontros, eventos e arquivo da agenda da Paróquia Nossa Senhora Aparecida.',
+  description:
+    'Festas, encontros, formações e celebrações especiais da matriz e das capelas da Paróquia Nossa Senhora Aparecida.',
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
+const events = (total: number) => (total === 0 ? 'Nenhum evento' : total === 1 ? '1 evento' : `${total} eventos`)
+
+function countText(count: AgendaData['count']) {
+  if (count.scope === 'past') return count.total === 1 ? '1 evento anterior' : `${events(count.total)} anteriores`
+  if (count.scope === 'month') return `${events(count.total)} em ${monthName(count.month)}`
+  return count.total === 1 ? '1 evento programado' : `${events(count.total)} programados`
+}
 
 export default async function AgendaPage({ searchParams }: { searchParams: SearchParams }) {
-  const query = await searchParams
   const now = new Date()
-  const requestedMonth = first(query.mes)
-  const month = requestedMonth && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : currentMonth(now)
-  const requestedPeriod = first(query.periodo)
-  // Upcoming events are the default view; a month (?mes=) or the archive are opt-in.
-  const period =
-    requestedPeriod === 'arquivo' || requestedPeriod === 'mes' || requestedPeriod === 'proximos'
-      ? requestedPeriod
-      : requestedMonth
-        ? 'mes'
-        : 'proximos'
-  const community = first(query.comunidade) || ''
-  const requestedView = first(query.visualizacao)
-  const view = period === 'mes' && requestedView === 'calendario' ? 'calendario' : 'lista'
-  const requestedPage = Number(first(query.pagina))
-  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+  const { state, redirect } = parseAgendaQuery(await searchParams, now)
+  // Links to the old page (?periodo=, ?visualizacao=) keep working at their new address.
+  if (redirect) permanentRedirect(redirect)
 
   const payload = await getCMS()
-  const active = activeDuring(now)
-  const conditions: Where[] = []
-  if (community) conditions.push({ 'community.slug': { equals: community } })
-  if (period === 'proximos') {
-    conditions.push({ startsAt: { greater_than_equal: now.toISOString() } }, { archived: { not_equals: true } })
-  } else if (period === 'arquivo') {
-    conditions.push({ startsAt: { less_than: now.toISOString() } })
-  } else {
-    conditions.push(
-      { startsAt: { greater_than_equal: `${month}-01T00:00:00.000-03:00` } },
-      { startsAt: { less_than: `${shiftMonth(month, 1)}-01T00:00:00.000-03:00` } },
+  const data = await loadAgenda(payload, state, now)
+  const calendar = state.view === 'calendario'
+  const thisMonth = currentMonthKey(now)
+
+  /** Selecting a day: the list scrolls to it (#dia-…), the calendar stays in place. */
+  const dayHref = (key: string) =>
+    agendaHref(
+      state,
+      {
+        day: key,
+        page: 1,
+        past: false,
+        month: state.month && !key.startsWith(state.month) ? key.slice(0, 7) : state.month,
+      },
+      calendar ? undefined : dayAnchor(key),
     )
-  }
-
-  const [communities, events, notices] = await Promise.all([
-    payload.find({
-      collection: 'communities',
-      where: { active: { not_equals: false } },
-      sort: 'order',
-      limit: 100,
-      depth: 0,
-      draft: false,
-      overrideAccess: false,
-    }),
-    payload.find({
-      collection: 'events',
-      where: { and: conditions },
-      sort: period === 'arquivo' ? '-startsAt' : 'startsAt',
-      limit: period === 'mes' ? 500 : 30,
-      page: period === 'mes' ? 1 : page,
-      depth: 1,
-      draft: false,
-      overrideAccess: false,
-    }),
-    payload.find({
-      collection: 'notices',
-      where: { and: [{ contexts: { contains: 'agenda' } }, ...active.and] },
-      sort: 'order',
-      limit: 5,
-      depth: 0,
-      draft: false,
-      overrideAccess: false,
-    }),
-  ])
-
-  const segment = period === 'mes' ? (view === 'calendario' ? 'calendario' : 'mes') : period
-
-  const hrefFor = (changes: Record<string, string | number | null>) => {
-    const state: Record<string, string | number | null> = {
-      mes: period === 'mes' ? month : null,
-      comunidade: community || null,
-      visualizacao: period === 'mes' && view === 'calendario' ? 'calendario' : null,
-      periodo: period === 'arquivo' ? 'arquivo' : null,
-      pagina: period !== 'mes' && page > 1 ? page : null,
-      ...changes,
-    }
-    const params = new URLSearchParams()
-    Object.entries(state).forEach(([key, value]) => {
-      if (value !== null && value !== '') params.set(key, String(value))
-    })
-    const serialized = params.toString()
-    return serialized ? `/agenda?${serialized}` : '/agenda'
-  }
+  const monthHref = (amount: number) =>
+    agendaHref(state, { month: shiftMonthKey(data.displayMonth, amount), day: null, page: 1, past: false })
+  const todayHref = agendaHref(state, { month: null, day: null, page: 1, past: false })
+  const feedQuery = new URLSearchParams({
+    ...(state.community ? { comunidade: state.community } : {}),
+    ...(state.category ? { tipo: state.category } : {}),
+  }).toString()
+  const feedHref = `/agenda/ics${feedQuery ? `?${feedQuery}` : ''}`
+  const resultTotal = calendar ? data.monthEvents.length : data.shown + data.remaining
+  const resultLabel = resultTotal > 0 ? `Ver ${events(resultTotal).toLowerCase()}` : 'Ver resultados'
+  const monthOptions = Array.from({ length: 13 }, (_, index) => shiftMonthKey(thisMonth, index - 2))
+  const listTitle = state.past ? 'Eventos anteriores' : state.month ? `Eventos de ${monthName(state.month)}` : 'A partir de hoje'
+  const showTodayNotice =
+    !calendar && !state.past && !state.month && !data.empty && !data.todayHasEvents
+  const empty = (
+    <AgendaEmpty
+      community={data.selectedCommunity}
+      month={calendar ? data.displayMonth : state.past ? null : state.month}
+      nextEvent={data.nextEvent}
+      state={state}
+    />
+  )
 
   return (
     <div className="page">
+      <AgendaEnhancer />
+      <header className={`page-header container ${styles.pageHeader}`}>
+        <span className="eyebrow">Encontros e participação</span>
+        <h1>Agenda paroquial</h1>
+        <p>
+          Festas, encontros, formações e celebrações especiais da matriz e das capelas. As missas de todos os
+          dias estão em <Link href="/horarios">Missas e horários</Link>.
+        </p>
+      </header>
+
+      {data.notices.length > 0 && (
+        <div className={`container ${styles.notices}`}>
+          {data.notices.map((notice) => (
+            <aside className="notice" key={notice.id}>
+              {notice.title && <p className={styles.noticeTitle}>{notice.title}</p>}
+              {notice.body && <RichText content={notice.body} />}
+            </aside>
+          ))}
+        </div>
+      )}
+
+      <AgendaMobileBar
+        filterCount={activeFilterCount(state)}
+        month={data.displayMonth}
+        monthOptions={monthOptions}
+        state={state}
+      >
+        {!calendar && (
+          <WeekStrip
+            dayHref={dayHref}
+            days={weekOf(data.anchor)}
+            eventDays={data.eventDayKeys}
+            nextHref={dayHref(addDays(data.anchor, 7))}
+            previousHref={dayHref(addDays(data.anchor, -7))}
+            selected={state.day ?? data.anchor}
+            today={data.today}
+          />
+        )}
+      </AgendaMobileBar>
+
       <div className="container">
-        <PageHeader eyebrow="Encontros e participação" title="Agenda paroquial" intro="Programação por data e comunidade." />
+        <ActiveFilters communityName={data.selectedCommunity?.name ?? null} state={state} />
+        <AgendaFilters communities={data.communities} state={state} />
 
-        {notices.docs.length > 0 && (
-          <div className={styles.notices}>
-            {notices.docs.map((notice) => (
-              <aside className="notice" key={notice.id}>
-                {notice.title && <p className={styles.noticeTitle}>{notice.title}</p>}
-                {notice.body && <RichText content={notice.body} />}
-              </aside>
-            ))}
-          </div>
-        )}
+        {calendar ? (
+          <div className={styles.calendarLayout}>
+            <section aria-labelledby="agenda-mes-titulo" className={styles.calendarMain}>
+              <div className={styles.monthHeader}>
+                <div>
+                  <h2 className={styles.calendarTitle} id="agenda-mes-titulo">
+                    {monthTitle(data.displayMonth)}
+                  </h2>
+                  <p aria-live="polite" className={styles.resultCount}>
+                    {countText(data.count)}
+                  </p>
+                </div>
+                <div className={styles.monthNav}>
+                  <Link className={styles.todayButton} href={todayHref} scroll={false}>
+                    Hoje
+                  </Link>
+                  <Link aria-label="Mês anterior" className={styles.iconButton} href={monthHref(-1)} scroll={false}>
+                    <Icon name="chevron-left" />
+                  </Link>
+                  <Link aria-label="Próximo mês" className={styles.iconButton} href={monthHref(1)} scroll={false}>
+                    <Icon name="chevron-right" />
+                  </Link>
+                </div>
+              </div>
+              <MonthGrid
+                dayHref={dayHref}
+                events={data.monthEvents}
+                grid={data.grid}
+                month={data.displayMonth}
+                selected={data.selectedDay}
+                today={data.today}
+              />
+            </section>
 
-        <div className={styles.toolbar}>
-          <nav aria-label="Como ver a agenda" className={styles.viewSwitch}>
-            {[
-              { key: 'proximos', label: 'Próximos', href: hrefFor({ periodo: null, mes: null, visualizacao: null, pagina: null }) },
-              { key: 'mes', label: 'Mês', href: hrefFor({ periodo: null, mes: month, visualizacao: null, pagina: null }) },
-              { key: 'calendario', label: 'Calendário', href: hrefFor({ periodo: null, mes: month, visualizacao: 'calendario', pagina: null }) },
-              { key: 'arquivo', label: 'Arquivo', href: hrefFor({ periodo: 'arquivo', mes: null, visualizacao: null, pagina: null }) },
-            ].map((item) => (
-              <Link aria-current={segment === item.key ? 'page' : undefined} href={item.href} key={item.key}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        <div className={styles.communityFilter}>
-          <p className={styles.filterLabel} id="agenda-community">
-            Comunidade
-          </p>
-          <ul aria-labelledby="agenda-community" className="chips">
-            <li>
-              <Link aria-current={!community ? 'true' : undefined} href={hrefFor({ comunidade: null, pagina: null })}>
-                Todas
-              </Link>
-            </li>
-            {communities.docs.map((item) => (
-              <li key={item.id}>
-                <Link
-                  aria-current={community === item.slug ? 'true' : undefined}
-                  href={hrefFor({ comunidade: item.slug || null, pagina: null })}
-                >
-                  {item.name}
+            <aside aria-labelledby="agenda-dia-titulo" className={styles.dayPanel}>
+              <span className="eyebrow">Dia selecionado</span>
+              {data.selectedDay && (
+                <h2 className={styles.dayPanelTitle} id="agenda-dia-titulo">
+                  <span>{dayHeading(data.selectedDay)}</span>
+                  {relativeDay(data.selectedDay, data.today) && (
+                    <span className={styles.dayRelative}>{relativeDay(data.selectedDay, data.today)}</span>
+                  )}
+                </h2>
+              )}
+              {data.empty ? (
+                empty
+              ) : data.selectedDayEvents.length > 0 ? (
+                <div className={styles.dayPanelEvents}>
+                  {data.selectedDayEvents.map((event) => (
+                    <EventRow compact day={data.selectedDay ?? undefined} event={event} key={event.id} />
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.dayEmpty}>Nenhum evento especial neste dia.</p>
+              )}
+              <div className={styles.massBox}>
+                <p className={styles.massBoxTitle}>
+                  <Icon name="clock" />
+                  Missas do dia
+                </p>
+                <p>{data.selectedDayMasses ?? 'Nenhuma missa cadastrada para este dia.'}</p>
+              </div>
+              {data.selectedDayEvents.length === 1 && (
+                <Link className="button" href={`/eventos/${encodeURIComponent(data.selectedDayEvents[0].slug)}`}>
+                  Ver detalhes do evento
+                  <Icon name="arrow-right" />
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {period === 'mes' && (
-          <nav className={styles.monthNavigation} aria-label="Navegar entre meses">
-            <Link className="button button-secondary" href={hrefFor({ mes: shiftMonth(month, -1), pagina: null })} aria-label="Mês anterior"><Icon name="arrowLeft" /></Link>
-            <h2>{monthLabel(month)}</h2>
-            <Link className="button button-secondary" href={hrefFor({ mes: shiftMonth(month, 1), pagina: null })} aria-label="Próximo mês"><Icon name="arrow" /></Link>
-          </nav>
-        )}
-
-        {period !== 'mes' && (
-          <h2>{period === 'proximos' ? 'Próximos eventos' : 'Eventos anteriores'}</h2>
-        )}
-
-        {events.docs.length > 0 ? (
-          view === 'calendario' && period === 'mes' ? (
-            <EventCalendar events={events.docs} month={month} />
-          ) : (
-            <div className={styles.eventList}>
-              {events.docs.map((event) => <EventCard key={event.id} event={event} />)}
-            </div>
-          )
+              )}
+            </aside>
+          </div>
         ) : (
-          <div className={styles.empty}>
-            <h3>Nenhum evento encontrado</h3>
-            <p>Escolha outra comunidade ou período para continuar consultando a agenda.</p>
+          <div className={styles.listLayout}>
+            <aside aria-label="Calendário do mês" className={styles.sideCard}>
+              <MiniCalendar
+                dayHref={dayHref}
+                eventDays={data.eventDayKeys}
+                grid={data.grid}
+                month={data.displayMonth}
+                nextHref={monthHref(1)}
+                previousHref={monthHref(-1)}
+                selected={state.day}
+                titleId="agenda-mini-titulo"
+                today={data.today}
+                todayHref={todayHref}
+              />
+              <ul className={styles.legend}>
+                <li>
+                  <span aria-hidden="true" className={styles.legendDot} />
+                  Dia com evento
+                </li>
+                <li>
+                  <span aria-hidden="true" className={styles.legendRing} />
+                  Hoje
+                </li>
+              </ul>
+              <div className={styles.sideLinks}>
+                <a href={feedHref}>
+                  <Icon name="smartphone" />
+                  Assinar a agenda no celular
+                </a>
+                <Link href="/horarios">
+                  <Icon name="clock" />
+                  Horários fixos de missas e confissões
+                </Link>
+              </div>
+            </aside>
+
+            <section aria-labelledby="agenda-lista-titulo" className={styles.listColumn}>
+              <div className={styles.listHeader}>
+                <h2 className={styles.listTitle} id="agenda-lista-titulo">
+                  {listTitle}
+                </h2>
+                <p aria-live="polite" className={styles.resultCount}>
+                  {countText(data.count)}
+                </p>
+              </div>
+
+              {showTodayNotice && (
+                <p className={styles.todayNotice}>
+                  <Icon name="info" />
+                  <span>
+                    Hoje não há eventos especiais. <Link href="/horarios">Ver missas de hoje</Link>
+                  </span>
+                </p>
+              )}
+
+              {data.empty
+                ? empty
+                : data.days.map((day) => (
+                    <DayGroup
+                      date={day.date}
+                      events={day.events}
+                      key={day.date}
+                      masses={day.masses}
+                      selected={day.date === state.day}
+                      today={data.today}
+                    />
+                  ))}
+
+              <div className={styles.listFooter}>
+                {state.past ? (
+                  <Link className={styles.textLink} href={agendaHref(state, { past: false, page: 1 })}>
+                    <Icon name="arrow-right" />
+                    Ver próximos eventos
+                  </Link>
+                ) : (
+                  <Link
+                    className={styles.textLink}
+                    href={agendaHref(state, { past: true, month: null, day: null, page: 1 })}
+                  >
+                    <Icon name="arrow-left" />
+                    Ver eventos anteriores
+                  </Link>
+                )}
+                {data.remaining > 0 && (
+                  <Link className="button-secondary" href={agendaHref(state, { page: state.page + 1 })} scroll={false}>
+                    Mostrar mais {events(Math.min(AGENDA_PAGE_SIZE, data.remaining)).toLowerCase()}
+                    <Icon name="chevron-down" />
+                  </Link>
+                )}
+              </div>
+            </section>
           </div>
         )}
 
-        {period !== 'mes' && events.totalPages > 1 && (
-          <nav className={styles.pagination} aria-label="Paginação da agenda">
-            {events.hasPrevPage ? <Link className="button button-secondary" href={hrefFor({ pagina: page - 1 })}><Icon name="arrowLeft" /> Página anterior</Link> : <span />}
-            <span>Página {events.page} de {events.totalPages}</span>
-            {events.hasNextPage ? <Link className="button button-secondary" href={hrefFor({ pagina: page + 1 })}>Próxima página <Icon name="arrow" /></Link> : <span />}
-          </nav>
-        )}
+        <div className={styles.sheetSlot}>
+          <FilterSheet>
+            <FilterSheetForm communities={data.communities} resultLabel={resultLabel} state={state} />
+          </FilterSheet>
+        </div>
       </div>
     </div>
   )
