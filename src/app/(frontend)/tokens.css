@@ -45,6 +45,11 @@
   --success-200: #b5d8c0;
   --success-50: #f1f9f4;
 
+  /* Illustrations only (São Pedro on the 404 page): never for text, surfaces or UI */
+  --illustration-skin: #d9a27a;
+  --illustration-skin-shade: #c18761;
+  --illustration-hair: #eef2f6;
+
   /* Deprecated aliases: use the full names above in new code */
   --navy: var(--navy-800);
   --blue: var(--blue-300);

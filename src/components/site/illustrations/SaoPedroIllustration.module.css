@@ -1,0 +1,171 @@
+/* São Pedro (404). Colours are design tokens; the motion only runs when nobody asked for less. */
+
+.root {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 480;
+}
+
+.root text {
+  font-family: var(--font-body);
+}
+
+.fillBlue100 {
+  fill: var(--blue-100);
+}
+
+.fillBlue50 {
+  fill: var(--blue-50);
+}
+
+.fillBlue500 {
+  fill: var(--blue-500);
+}
+
+.fillGold300 {
+  fill: var(--gold-300);
+}
+
+.fillGold500 {
+  fill: var(--gold-500);
+}
+
+.fillGold700 {
+  fill: var(--gold-700);
+}
+
+.fillHair {
+  fill: var(--illustration-hair);
+}
+
+.fillLine {
+  fill: var(--line-strong);
+}
+
+.fillNavy600 {
+  fill: var(--navy-600);
+}
+
+.fillNavy800 {
+  fill: var(--navy-800);
+}
+
+.fillNavy950 {
+  fill: var(--navy-950);
+}
+
+.fillPaper {
+  fill: var(--paper);
+}
+
+.fillSkin {
+  fill: var(--illustration-skin);
+}
+
+.fillSkinShade {
+  fill: var(--illustration-skin-shade);
+}
+
+.strokeBlue500 {
+  stroke: var(--blue-500);
+}
+
+.strokeGold500 {
+  stroke: var(--gold-500);
+}
+
+.strokeGold700 {
+  stroke: var(--gold-700);
+}
+
+.strokeLine {
+  stroke: var(--line-strong);
+}
+
+.strokeNavy600 {
+  stroke: var(--navy-600);
+}
+
+.strokeNavy950 {
+  stroke: var(--navy-950);
+}
+
+.strokeSkinShade {
+  stroke: var(--illustration-skin-shade);
+}
+
+/* Groups that turn around a point of the drawing (not their own box). */
+.keys {
+  transform-box: view-box;
+  transform-origin: 148px 162px;
+}
+
+.arm {
+  transform-box: view-box;
+  transform-origin: 228px 246px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .keys {
+    animation: swing 2.4s ease-in-out infinite;
+  }
+
+  .arm {
+    animation: read 3.2s ease-in-out infinite;
+  }
+
+  .question {
+    animation: bob 2s ease-in-out infinite;
+  }
+
+  .cloud {
+    animation: drift 9s ease-in-out infinite;
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes read {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-8px);
+    opacity: 0.75;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(10px);
+  }
+}
