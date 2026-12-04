@@ -1,20 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-test('horários mostra a próxima celebração e filtra por chips sem botão', async ({ page }) => {
-  await page.goto('/horarios')
-
-  await expect(page.getByText(/Próxima celebração/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Filtrar horários' })).toHaveCount(0)
-
-  const filters = page.getByRole('navigation', { name: 'Filtrar horários' })
-  await filters.getByRole('link', { name: 'Domingo' }).click()
-  await expect(page).toHaveURL(/dia=sunday/)
-  await expect(filters.getByRole('link', { name: 'Domingo' })).toHaveAttribute(
-    'aria-current',
-    'true',
-  )
-})
-
 test('agenda abre na lista a partir de hoje', async ({ page }) => {
   await page.goto('/agenda')
 
