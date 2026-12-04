@@ -23,7 +23,6 @@ jobs:
     name: Trivy (dependências, segredos e Dockerfile)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
     permissions:
       contents: read
       security-events: write
@@ -32,6 +31,7 @@ jobs:
 
       # Fixado por SHA: as tags da trivy-action já foram sequestradas uma vez (mar/2026).
       - name: Relatório no resumo da execução
+        continue-on-error: true
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
@@ -53,6 +53,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Relatório SARIF
+        continue-on-error: true
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
@@ -77,7 +78,6 @@ jobs:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
@@ -90,21 +90,36 @@ jobs:
         with:
           fetch-depth: 0 # histórico completo para o blame e a detecção de código novo
 
+      # Falha se a "Automatic Analysis" estiver ligada no SonarCloud: desligue-a em
+      # Administration → Analysis Method para usar esta análise.
       - name: Análise
+        id: sonar
         if: env.SONAR_TOKEN != ''
+        continue-on-error: true
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+
+      - name: Aviso
+        if: steps.sonar.outcome == 'failure'
+        run: echo "::warning::A análise do Sonar falhou (veja o passo Análise). Ela não bloqueia o PR."
 
   dependency-review:
     name: Revisão de dependências do PR
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
+      # Requer o Dependency graph ligado em Settings → Code security.
+      - name: Revisão
+        id: review
+        continue-on-error: true
+        uses: actions/dependency-review-action@v5
         with:
           warn-only: true
           fail-on-severity: moderate
+
+      - name: Aviso
+        if: steps.review.outcome == 'failure'
+        run: echo "::warning::A revisão de dependências falhou. Confira se o Dependency graph está ligado em Settings → Code security."
