@@ -211,7 +211,7 @@
     padding: var(--space-4) var(--space-6) var(--space-6);
   }
 
-  /* h1 size wraps to 5 lines at 375px and pushes the next-celebration strip below the fold. */
+  /* h1 size wraps to 5 lines at 375px and pushes the "Hoje na paróquia" band below the fold. */
   .title {
     margin-block: var(--space-1) var(--space-2);
     font-size: var(--text-h2);

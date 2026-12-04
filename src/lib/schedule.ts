@@ -293,6 +293,31 @@ export function weeklySummary(week: WeeklySlot[][] | undefined) {
   return parts.length ? parts.join(' · ') : null
 }
 
+/**
+ * The same week in fewer words, for cards: days with the same times are joined, so
+ * "Dom 07h30 e 19h00 · Qui e Sex 19h00" (null without any slot).
+ */
+export function compactWeeklySummary(week: WeeklySlot[][] | undefined) {
+  if (!week) return null
+  const groups: { days: number[]; times: string }[] = []
+  week.forEach((slots, index) => {
+    if (!slots.length) return
+    const list = slots.map((slot) => formatTime(slot.time))
+    const times = list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list.at(-1)}` : list[0]
+    const group = groups.find((item) => item.times === times)
+    if (group) group.days.push(index)
+    else groups.push({ days: [index], times })
+  })
+  if (!groups.length) return null
+  return groups
+    .map(({ days, times }) => {
+      const names = days.map((day) => weekdayShort[day])
+      const joined = names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : names[0]
+      return `${joined} ${times}`
+    })
+    .join(' · ')
+}
+
 // ── Day of the week for old links ────────────────────────────────────────────
 
 /** The first date from `from` (inclusive) that falls on `weekday` ("sunday"…). */

@@ -46,6 +46,25 @@ const section = (
   { name: `${key}Intro`, label: options.intro, type: 'textarea' },
 ]
 
+const faithFields: Field[] = [
+  ...section('faith', {
+    title: 'Título da seção',
+    intro: 'Texto de apoio',
+    show: 'showFaith',
+  }),
+  {
+    name: 'faithLinks',
+    label: 'Links',
+    labels: { singular: 'Link', plural: 'Links' },
+    type: 'array',
+    fields: [
+      { name: 'title', label: 'Título', type: 'text' },
+      { name: 'description', label: 'Frase curta', type: 'textarea' },
+      linkField,
+    ],
+  },
+]
+
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
   label: 'Página inicial',
@@ -66,7 +85,8 @@ export const HomePage: GlobalConfig = {
       tabs: [
         {
           label: 'Atalhos do topo',
-          description: 'Os botões logo abaixo do carrossel de banners.',
+          description:
+            'Os quatro atalhos ao lado do quadro "Missas de hoje", logo abaixo do carrossel de banners.',
           fields: [
             {
               name: 'serviceLinks',
@@ -95,7 +115,15 @@ export const HomePage: GlobalConfig = {
           description: 'O bloco com a foto da matriz.',
           fields: [
             { name: 'participationTitle', label: 'Título', type: 'text' },
-            { name: 'participationBody', label: 'Texto', type: 'textarea' },
+            {
+              name: 'participationBody',
+              label: 'Texto',
+              type: 'textarea',
+              admin: {
+                description:
+                  'Deixe uma linha em branco para começar um novo parágrafo. O primeiro aparece em destaque.',
+              },
+            },
             {
               name: 'participationImage',
               label: 'Foto',
@@ -116,7 +144,8 @@ export const HomePage: GlobalConfig = {
           ],
         },
         {
-          label: 'Sacramentos',
+          label: 'Sacramentos e vida cristã',
+          description: 'Os seis cartões (Batismo, Matrimônio, Catequese, Pastorais, Espiritualidade e Reflexões).',
           fields: section('sacraments', {
             title: 'Título da seção',
             intro: 'Texto de apoio',
@@ -147,29 +176,10 @@ export const HomePage: GlobalConfig = {
             show: 'showSponsors',
           }),
         },
-        {
-          label: 'Vida de fé',
-          description: 'A última seção da página, com links para oração e formação.',
-          fields: [
-            ...section('faith', {
-              title: 'Título da seção',
-              intro: 'Texto de apoio',
-              show: 'showFaith',
-            }),
-            {
-              name: 'faithLinks',
-              label: 'Links',
-              labels: { singular: 'Link', plural: 'Links' },
-              type: 'array',
-              fields: [
-                { name: 'title', label: 'Título', type: 'text' },
-                { name: 'description', label: 'Frase curta', type: 'textarea' },
-                linkField,
-              ],
-            },
-          ],
-        },
       ],
     },
+    // The old "Vida de fé" section left the home page; its saved values stay in the database
+    // (no migration) but are no longer edited here.
+    ...faithFields.map((field) => ({ ...field, admin: { ...field.admin, hidden: true } }) as Field),
   ],
 }
