@@ -70,9 +70,14 @@
   gap: 50px;
 }
 
+.signature {
+  grid-column: 1 / -1;
+  margin-bottom: -10px;
+}
+
 .identity p {
   max-width: 270px;
-  margin: 24px 0 14px;
+  margin: 0 0 14px;
   font-size: var(--text-sm);
   line-height: 1.9;
   white-space: pre-line;

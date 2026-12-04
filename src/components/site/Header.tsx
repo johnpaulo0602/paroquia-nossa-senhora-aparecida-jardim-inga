@@ -136,7 +136,7 @@ export function Header({ settings }: HeaderProps) {
       </div>
       <header className={styles.header}>
         <div className={`container ${styles.masthead}`}>
-          <Brand compact settings={settings} />
+          <Brand settings={settings} variant="header" />
           <button
             aria-controls="main-navigation"
             aria-expanded={drawerOpen}

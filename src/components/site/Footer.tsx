@@ -52,8 +52,12 @@ export function Footer({ settings }: FooterProps) {
       </section>
       <footer className={styles.footer}>
         <div className={`container ${styles.grid}`}>
+          {/* The horizontal signature (583px at its 64px minimum) is wider than any column,
+              so it gets its own row above them instead of shrinking. */}
+          <div className={styles.signature}>
+            <Brand settings={settings} variant="footer" />
+          </div>
           <div className={styles.identity}>
-            <Brand settings={settings} />
             {settings?.address ? <p>{settings.address}</p> : <p>Jardim Ingá · Luziânia, Goiás</p>}
             <SmartLink href="/secretaria" icon>
               Localização e atendimento
