@@ -17,52 +17,55 @@ const cleanup = () =>
     overrideAccess: true,
   })
 
+test.beforeAll(async () => {
+  payload = await getPayload({ config })
+  await cleanup()
+  const media = await payload.find({ collection: 'media', limit: 2, overrideAccess: true })
+  const [first, second = first] = media.docs
+  if (!first) throw new Error('O banco de teste precisa de ao menos uma imagem.')
+
+  const common = {
+    destinationType: 'internal' as const,
+    internalPath: '/agenda' as const,
+    placement: ['home' as const],
+    internalNotes: MARKER,
+    _status: 'published' as const,
+  }
+  // Lowest order values, so these two come first in the carousel.
+  await payload.create({
+    collection: 'highlights',
+    data: {
+      ...common,
+      bannerType: 'art',
+      title: 'TESTE E2E arte',
+      artDesktop: first.id,
+      altText: ART_ALT,
+      order: -1000,
+    },
+    overrideAccess: true,
+  })
+  await payload.create({
+    collection: 'highlights',
+    data: {
+      ...common,
+      bannerType: 'photo',
+      title: PHOTO_TITLE,
+      summary: 'Frase de apoio do teste.',
+      image: second.id,
+      ctaLabel: 'Ver agenda',
+      order: -999,
+    },
+    overrideAccess: true,
+  })
+})
+
+test.afterAll(async () => {
+  await cleanup()
+})
+
 test.describe('carrossel híbrido da home', () => {
-  test.beforeAll(async () => {
-    payload = await getPayload({ config })
-    await cleanup()
-    const media = await payload.find({ collection: 'media', limit: 2, overrideAccess: true })
-    const [first, second = first] = media.docs
-    if (!first) throw new Error('O banco de teste precisa de ao menos uma imagem.')
-
-    const common = {
-      destinationType: 'internal' as const,
-      internalPath: '/agenda' as const,
-      placement: ['home' as const],
-      internalNotes: MARKER,
-      _status: 'published' as const,
-    }
-    // Lowest order values, so these two come first in the carousel.
-    await payload.create({
-      collection: 'highlights',
-      data: {
-        ...common,
-        bannerType: 'art',
-        title: 'TESTE E2E arte',
-        artDesktop: first.id,
-        altText: ART_ALT,
-        order: -1000,
-      },
-      overrideAccess: true,
-    })
-    await payload.create({
-      collection: 'highlights',
-      data: {
-        ...common,
-        bannerType: 'photo',
-        title: PHOTO_TITLE,
-        summary: 'Frase de apoio do teste.',
-        image: second.id,
-        ctaLabel: 'Ver agenda',
-        order: -999,
-      },
-      overrideAccess: true,
-    })
-  })
-
-  test.afterAll(async () => {
-    await cleanup()
-  })
+  // A rotação automática tem suíte própria; aqui ela disputaria com os cliques do teste.
+  test.use({ reducedMotion: 'reduce' })
 
   test('mostra um slide de cada tipo, sem texto sobre a foto', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 850 })
@@ -121,5 +124,55 @@ test.describe('carrossel híbrido da home', () => {
     // The "Hoje na paróquia" band starts above the fold.
     const next = await page.getByRole('region', { name: 'Hoje na paróquia' }).boundingBox()
     expect(next!.y).toBeLessThan(812)
+  })
+})
+
+test.describe('rotação automática', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('gira sozinho, pausa com o mouse em cima e retoma ao sair', async ({ page }) => {
+    // Espera a rotação real acontecer duas vezes e uma pausa entre elas, ~20s de relógio.
+    test.slow()
+    await page.setViewportSize({ width: 1280, height: 850 })
+    await page.goto('/')
+
+    const carousel = page.getByRole('region', { name: 'Destaques da paróquia' })
+    const live = carousel.locator('[aria-live]')
+
+    // Rotating from the start, with no stop control, and the live region stays quiet.
+    await expect(carousel.getByRole('button', { name: /rotação automática/ })).toHaveCount(0)
+    await expect(live).toHaveAttribute('aria-live', 'off')
+    await expect(live).toContainText('Destaque 1 de')
+
+    // Advances on its own to the next slide.
+    await expect(live).toContainText('Destaque 2 de', { timeout: 10_000 })
+
+    // Pointer over a banner: nothing moves.
+    await carousel.locator('[data-active="true"]').hover()
+    const paused = (await live.textContent()) ?? ''
+    await page.waitForTimeout(7_500)
+    expect(await live.textContent()).toBe(paused)
+
+    // Pointer away: rotation resumes.
+    await page.mouse.move(5, 845)
+    await expect(live).not.toHaveText(paused, { timeout: 10_000 })
+  })
+})
+
+test.describe('rotação automática para quem prefere movimento reduzido', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('fica parada, sem controle de rotação', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 850 })
+    await page.goto('/')
+
+    const carousel = page.getByRole('region', { name: 'Destaques da paróquia' })
+    const live = carousel.locator('[aria-live]')
+
+    await expect(carousel.getByRole('button', { name: /rotação automática/ })).toHaveCount(0)
+    await expect(live).toHaveAttribute('aria-live', 'polite')
+    await expect(live).toContainText('Destaque 1 de')
+    await page.waitForTimeout(7_500)
+    await expect(live).toContainText('Destaque 1 de')
   })
 })

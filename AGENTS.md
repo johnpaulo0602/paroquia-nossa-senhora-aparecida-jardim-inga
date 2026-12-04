@@ -54,3 +54,11 @@ Media files live in the Neon bucket `uploads`, which must be `public_read` on ev
 
 - A bucket's access level cannot be changed after creation, and `neon config apply` does not change it on an existing bucket. To make a private `uploads` public: copy its objects to a temporary bucket, check both listings match, empty and delete `uploads`, recreate it with `neon bucket create uploads --access-level public_read --branch <branch>`, copy the objects back, check again, then delete the temporary bucket.
 - Since 2026-12-04, `uploads` is `public_read` on both `production` and `homolog`. A new Neon branch inherits it from its parent.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

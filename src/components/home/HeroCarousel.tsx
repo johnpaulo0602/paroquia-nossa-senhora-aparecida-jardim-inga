@@ -1,7 +1,7 @@
 'use client'
 
 import Image, { getImageProps } from 'next/image'
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { Media } from '@/payload-types'
 import { type ArtSlide, type HeroSlide, type PhotoSlide, slideLabel } from '@/lib/hero-slides'
@@ -20,11 +20,29 @@ type HeroCarouselProps = {
   label?: string
   /** The page's h1 while ready-made art is showing (its text is part of the image). */
   heading?: string
+  /** Rotate the slides on their own, holding while the pointer or the focus is on the carousel. */
+  autoPlay?: boolean
 }
 
 /** Same breakpoint as the stacked layout in HeroCarousel.module.css (md). */
 const MOBILE_QUERY = '(max-width: 768px)'
 const SIZES = '(max-width: 768px) 100vw, 1240px'
+
+/** How long each slide stays on screen while the carousel rotates on its own. */
+const AUTOPLAY_INTERVAL_MS = 6000
+
+/** Live `prefers-reduced-motion` value; false while rendering on the server. */
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+      query.addEventListener('change', onChange)
+      return () => query.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  )
+}
 
 /** Focal point (0–100) chosen in the CMS, as CSS object-position. */
 const focalPosition = (image?: Media | null) =>
@@ -69,7 +87,15 @@ function ArtBanner({ slide, eager }: { slide: ArtSlide; eager: boolean }) {
   )
 }
 
-function PhotoBanner({ slide, eager, active }: { slide: PhotoSlide; eager: boolean; active: boolean }) {
+function PhotoBanner({
+  slide,
+  eager,
+  active,
+}: {
+  slide: PhotoSlide
+  eager: boolean
+  active: boolean
+}) {
   // The active photo slide carries the page's only h1; hidden slides keep an h2.
   const Title = active ? 'h1' : 'h2'
   return (
@@ -111,12 +137,31 @@ export function HeroCarousel({
   slides,
   label = 'Destaques da paróquia',
   heading = 'Paróquia Nossa Senhora Aparecida',
+  autoPlay = false,
 }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const active = slides[activeIndex] || slides[0]
+  const total = slides.length
+  const canRotate = autoPlay && total > 1
+
+  // The slides rotate on their own and hold while the pointer rests on the carousel or the
+  // keyboard focus is inside it, as automatic carousels usually do. There is no stop control;
+  // under prefers-reduced-motion the slides don't rotate at all, since rotation is motion.
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const rotating = canRotate && !prefersReducedMotion
+  const [focusWithin, setFocusWithin] = useState(false)
+  const hasHover = useRef(false)
+
+  useEffect(() => {
+    if (!rotating || total < 2) return
+    const timer = window.setInterval(() => {
+      if (!focusWithin && !hasHover.current) setActiveIndex((index) => (index + 1) % total)
+    }, AUTOPLAY_INTERVAL_MS)
+    return () => window.clearInterval(timer)
+  }, [rotating, focusWithin, total])
+
   if (!active) return null
 
-  const total = slides.length
   const selectSlide = (index: number) => setActiveIndex((index + total) % total)
 
   return (
@@ -124,9 +169,19 @@ export function HeroCarousel({
       aria-label={label}
       aria-roledescription="carrossel"
       className={styles.carousel}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false)
+      }}
+      onFocus={() => setFocusWithin(true)}
       onKeyDown={(event) => {
         if (event.key === 'ArrowLeft') selectSlide(activeIndex - 1)
         if (event.key === 'ArrowRight') selectSlide(activeIndex + 1)
+      }}
+      onMouseOut={() => {
+        hasHover.current = false
+      }}
+      onMouseOver={() => {
+        hasHover.current = true
       }}
     >
       {active.kind === 'art' && <h1 className="sr-only">{heading}</h1>}
@@ -188,7 +243,8 @@ export function HeroCarousel({
           </div>
         </div>
       )}
-      <p aria-live="polite" className="sr-only">
+      {/* Quiet while rotating on its own, so the rotation doesn't spam screen readers. */}
+      <p aria-live={rotating && !focusWithin ? 'off' : 'polite'} className="sr-only">
         Destaque {activeIndex + 1} de {total}: {slideLabel(active)}
       </p>
     </section>

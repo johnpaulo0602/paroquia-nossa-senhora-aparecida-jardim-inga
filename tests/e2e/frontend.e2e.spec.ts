@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test'
 const publicRoutes = [
   '/',
   '/comunicacao',
-  '/comunicacao/album-matriz',
+  '/comunicacao/jubileu-de-prata-padre-inaldo-jardim-inga',
   '/agenda',
-  '/eventos/encontro-de-formacao-2026-11-15',
+  '/eventos/reuniao-pastoral-da-sobriedade',
   '/horarios',
   '/secretaria',
   '/contato',
@@ -20,9 +20,9 @@ const publicRoutes = [
   '/vida/matrimonio',
   '/vida/pastorais',
   '/pastorais/liturgia-musica',
+  '/pastorais/sobriedade',
   '/vida/in-cordibus-pastorum',
   '/vida/espiritualidade',
-  '/reflexoes/escuta',
   '/vida/mural-do-dizimo',
   '/projetos',
   '/contribuir',
@@ -51,11 +51,11 @@ test('apresenta 404 para conteúdo inexistente', async ({ page }) => {
   const response = await page.goto('/comunicacao/conteudo-inexistente')
 
   expect(response?.status()).toBe(404)
-  await expect(page.getByText('Não foi possível encontrar este conteúdo.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Esta notícia saiu dos registros de São Pedro.' })).toBeVisible()
 })
 
 test('exporta arquivo ICS válido para evento público', async ({ request }) => {
-  const response = await request.get('/eventos/encontro-de-formacao-2026-11-15/ics')
+  const response = await request.get('/eventos/reuniao-pastoral-da-sobriedade/ics')
 
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toContain('text/calendar')

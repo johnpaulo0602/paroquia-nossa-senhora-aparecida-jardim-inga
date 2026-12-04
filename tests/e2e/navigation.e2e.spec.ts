@@ -67,7 +67,7 @@ test('URL inexistente mostra o 404 da paróquia', async ({ page }) => {
   const response = await page.goto('/pagina-que-nao-existe')
 
   expect(response?.status()).toBe(404)
-  await expect(page.getByText('Não foi possível encontrar este conteúdo.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /São Pedro procurou/ })).toBeVisible()
   await expect(page.locator('header')).toBeVisible()
   await expect(page.locator('main')).toHaveCount(1)
 })
