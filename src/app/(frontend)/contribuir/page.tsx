@@ -317,7 +317,7 @@ export default async function ContributePage() {
 
       {/* ── Ajuda ────────────────────────────────────────────── */}
       <section aria-label="Ajuda" className={styles.bandHelp}>
-        <div className={`container ${styles.helpGrid}`}>
+        <div className={`container ${faq.length > 0 ? styles.helpGrid : styles.helpGridNoFaq}`}>
           {faq.length > 0 ? (
             <div className={styles.faq}>
               <h2>Perguntas frequentes</h2>
@@ -333,9 +333,7 @@ export default async function ContributePage() {
                 ))}
               </div>
             </div>
-          ) : (
-            <div />
-          )}
+          ) : null}
 
           <div className={styles.helpAside}>
             <div className={styles.safety}>

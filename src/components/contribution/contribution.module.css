@@ -926,6 +926,14 @@ details[open] > summary .chevron {
   gap: 48px;
 }
 
+/* Without FAQ the two help cards share the full width. */
+.helpGridNoFaq .helpAside {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
 .faq {
   display: flex;
   flex-direction: column;
@@ -1120,6 +1128,13 @@ details[open] > summary .chevron {
   .helpGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .helpGridNoFaq .helpAside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 }
 
