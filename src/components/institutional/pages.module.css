@@ -638,57 +638,14 @@
   color: var(--muted);
 }
 
-.contributionBody {
-  max-width: 820px;
-  color: var(--muted);
-  font-size: var(--text-base);
-  line-height: 1.95;
-}
 
-.donationInfo {
-  margin-top: 40px;
-  border-left: 3px solid var(--blue-300);
-  padding: 5px 0 5px 25px;
-}
 
-.donationInfo h2 {
-  margin-top: 0;
-  font-size: var(--text-xl);
-}
 
-.contributionCards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 45px;
-}
 
-.contributionCard {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 30px;
-  background: var(--paper);
-}
 
-.contributionCard h2 {
-  margin: 0 0 15px;
-  font-size: var(--text-xl);
-}
 
-.contributionCard p {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.85;
-}
 
-.contributionCard a {
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
 
-.noticeSpace {
-  margin-top: 30px;
-}
 
 @media (max-width: 1024px) {
   .introGrid {
@@ -761,8 +718,7 @@
   .facts,
   .teamGrid,
   .communityGrid,
-  .projectGrid,
-  .contributionCards {
+  .projectGrid {
     grid-template-columns: 1fr;
   }
 
@@ -803,9 +759,6 @@
     gap: 15px;
   }
 
-  .donationInfo {
-    padding-left: 18px;
-  }
 }
 
 .channelsTitle {
