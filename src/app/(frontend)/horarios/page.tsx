@@ -15,6 +15,7 @@ import { OriginBadge } from '@/components/site/OriginBadge'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/horarios' },
   title: 'Missas e celebrações',
   description: 'Horários de missas, confissões, adoração e celebrações nas comunidades da paróquia.',
 }

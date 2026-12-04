@@ -10,6 +10,7 @@ import { getCMS } from '@/lib/payload'
 import { Icon } from '@/components/site/Icon'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/comunidades' },
   title: 'Comunidades',
   description: 'Conheça a matriz e as comunidades da Paróquia Nossa Senhora Aparecida.',
 }

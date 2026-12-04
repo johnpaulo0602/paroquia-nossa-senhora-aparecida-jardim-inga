@@ -12,6 +12,7 @@ import { ContactForm } from '@/components/forms/ContactForm'
 import { featureEnabled } from '@/lib/features'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contato' },
   title: 'Fale conosco',
   description: 'Canais diretos de contato e atendimento da Paróquia Nossa Senhora Aparecida.',
 }

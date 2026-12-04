@@ -5,6 +5,7 @@ import styles from '@/components/life/life.module.css'
 import { getSacramentGuide } from '@/components/life/queries'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/catequese' },
   title: 'Catequese',
   description: 'Orientações para a catequese e a participação na vida da comunidade.',
 }

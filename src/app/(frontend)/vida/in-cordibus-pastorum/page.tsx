@@ -12,6 +12,7 @@ import { StaticPicture } from '@/components/site/StaticPicture'
 import { pastorumPage as content } from '@/content/life'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/in-cordibus-pastorum' },
   title: 'In Cordibus Pastorum',
   description: 'Formação, escuta e reflexões da equipe sacerdotal para a caminhada da comunidade.',
 }

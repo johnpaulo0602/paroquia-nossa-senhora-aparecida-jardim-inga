@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: PastoralPageProps): Promise<M
   return {
     title: pastoral.title,
     description: `Conheça a missão, as atividades e as formas de participação da pastoral ${pastoral.title}.`,
+    alternates: { canonical: `/pastorais/${encodeURIComponent(pastoral.slug)}` },
   }
 }
 

@@ -5,6 +5,7 @@ import styles from '@/components/life/life.module.css'
 import { getSacramentGuide } from '@/components/life/queries'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/vida/matrimonio' },
   title: 'Matrimônio',
   description: 'Preparação, requisitos e orientações para a celebração do Matrimônio.',
 }

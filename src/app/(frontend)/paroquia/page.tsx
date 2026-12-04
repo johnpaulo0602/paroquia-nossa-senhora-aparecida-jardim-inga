@@ -8,6 +8,7 @@ import { StaticPicture } from '@/components/site/StaticPicture'
 import { historyPage, historyTimeline, patronTimeline } from '@/content/history'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/paroquia' },
   title: 'A história da nossa paróquia',
   description: 'Memórias de fé, encontros e vida em comunidade na Paróquia Nossa Senhora Aparecida.',
 }
